@@ -1,13 +1,34 @@
 import Phaser from "phaser";
+import { META_FUNDO_CIRURGIA } from "../../systems/FilaCasos.js";
+import { formatarValor } from "../ui/formatarValor.js";
+
+const ESQUERDA = 110;
+const DIREITA = 530;
+const LARGURA_BARRA = 300;
+
+const COR_TEXTO = "#ffffff";
+const COR_POSITIVO = "#00ff00";
+const COR_APAGADA = "#c8c8d8";
+const COR_NEGATIVO = "#ff6666";
+const COR_CHEFIA = "#ffcc66";
+
+const ESTILO = { fontSize: "11px", fontFamily: "monospace", color: COR_TEXTO };
+
+function corDoValor(valor) {
+  if (valor > 0) return COR_POSITIVO;
+  if (valor < 0) return COR_NEGATIVO;
+  return COR_APAGADA;
+}
 
 export class ResultadoScene extends Phaser.Scene {
   constructor() {
     super("ResultadoScene");
   }
 
-  init({ infos, resultados }) {
+  init({ infos, resultados, avisoFimDoDia }) {
     this.infos = infos;
     this.resultados = resultados;
+    this.avisoFimDoDia = avisoFimDoDia;
   }
 
   create() {
@@ -15,47 +36,110 @@ export class ResultadoScene extends Phaser.Scene {
 
     this.add.rectangle(0, 0, 640, 360, 0x000000, 0.7).setOrigin(0).setInteractive();
 
-    const estiloTitulo = { fontSize: "16px", fontFamily: "monospace", color: "#ffffff" };
-    const estiloTexto = { fontSize: "11px", fontFamily: "monospace", color: "#ffffff" };
+    let y = 22;
 
-    this.add.text(320, 50, `FIM DO EXPEDIENTE: DIA ${this.infos.faseId}`, estiloTitulo).setOrigin(0.5);
+    const titulo = this.add.text(320, y, `FIM DO EXPEDIENTE: DIA ${this.infos.faseId}`, {
+      ...ESTILO,
+      fontSize: "16px",
+    }).setOrigin(0.5, 0);
+    y += titulo.height + 8;
 
-    this.add.text(
+    const acertos = this.add.text(
       320,
-      85,
+      y,
       `Acertos: ${this.infos.acertos} de ${this.infos.total} (${this.infos.percentual}%)`,
-      estiloTexto
-    ).setOrigin(0.5);
+      ESTILO
+    ).setOrigin(0.5, 0);
+    y += acertos.height + 10;
 
-    this.resultados.forEach((resultado, index) => {
-      this.add.text(320, 125 + index * 20, this.descreverResultado(resultado, index), estiloTexto)
-        .setOrigin(0.5);
+    this.resultados.forEach((resultado) => {
+      y = this.escreverLinha(y, this.descreverCaso(resultado), resultado.valor);
     });
 
-    this.criarBotaoJogarDeNovo();
-  }
+    y += 3;
+    this.add.rectangle(ESQUERDA, y, DIREITA - ESQUERDA, 1, 0xc8c8d8).setOrigin(0);
+    y += 6;
 
-  descreverResultado(resultado, index) {
-    const veredito = resultado.correta ? "ACERTOU" : "ERROU";
-    const oQueEra = resultado.ehPhishing ? "era golpe" : "era legítimo";
-    const destino = resultado.decisao === "lixeira" ? "foi para a lixeira" : "foi enviado";
+    y = this.escreverLinha(y, "Total do dia", this.infos.valorDia);
 
-    let linha = `E-mail ${index + 1}: ${veredito} (${oQueEra}, ${destino})`;
-    if (resultado.ehPhishing) {
-      linha += ` - sinais ${resultado.sinaisEncontrados}/${resultado.totalSinais}`;
+    if (this.infos.descontosRelevados > 0) {
+      y = this.escreverLinha(
+        y,
+        "Descontos relevados (período de experiência)",
+        this.infos.descontosRelevados,
+        COR_APAGADA
+      );
     }
-    return linha;
+
+    y = this.desenharFundo(y + 10);
+
+    if (this.avisoFimDoDia) {
+      const aviso = this.add.text(320, y, `Chefia: "${this.avisoFimDoDia}"`, {
+        ...ESTILO,
+        color: COR_CHEFIA,
+        align: "center",
+        wordWrap: { width: DIREITA - ESQUERDA },
+      }).setOrigin(0.5, 0);
+      y += aviso.height + 12;
+    }
+
+    this.criarBotaoJogarDeNovo(y);
   }
 
-  criarBotaoJogarDeNovo() {
-    const botao = this.add.text(320, 300, "[ JOGAR DE NOVO ]", {
+  escreverLinha(y, texto, valor, cor) {
+    const esquerda = this.add.text(ESQUERDA, y, texto, { ...ESTILO, color: cor ?? COR_TEXTO });
+    this.add.text(DIREITA, y, formatarValor(valor), { ...ESTILO, color: cor ?? corDoValor(valor) })
+      .setOrigin(1, 0);
+    return y + esquerda.height + 3;
+  }
+
+  descreverCaso(resultado) {
+    const veredito = resultado.correta ? "ACERTOU" : "ERROU";
+    const tipo = resultado.ehPhishing ? "golpe" : "legítimo";
+    const destino = resultado.decisao === "lixeira" ? "na lixeira" : "enviado";
+    const sinais = resultado.ehPhishing
+      ? `sinais ${resultado.sinaisEncontrados}/${resultado.totalSinais}`
+      : "";
+
+    return (
+      resultado.encaminhadoPor.padEnd(13) +
+      veredito.padEnd(9) +
+      `${tipo} ${destino}`.padEnd(20) +
+      sinais
+    );
+  }
+
+  desenharFundo(y) {
+    const fundo = this.infos.valorDia;
+
+    const texto = this.add.text(
+      320,
+      y,
+      `Fundo da cirurgia: ${formatarValor(fundo)} de ${formatarValor(META_FUNDO_CIRURGIA)}`,
+      ESTILO
+    ).setOrigin(0.5, 0);
+    y += texto.height + 4;
+
+    const proporcao = Math.min(fundo / META_FUNDO_CIRURGIA, 1);
+    const x = 320 - LARGURA_BARRA / 2;
+
+    this.add.rectangle(x, y, LARGURA_BARRA, 8).setOrigin(0).setStrokeStyle(1, 0xffffff);
+    if (proporcao > 0) {
+      this.add.rectangle(x, y, LARGURA_BARRA * proporcao, 8, 0x00ff00).setOrigin(0);
+    }
+
+    return y + 8 + 10;
+  }
+
+  criarBotaoJogarDeNovo(y) {
+    const botao = this.add.text(320, y, "[ JOGAR DE NOVO ]", {
       fontSize: "12px",
       fontFamily: "monospace",
       color: "#ffffff",
       backgroundColor: "#3a3d67",
       padding: { x: 8, y: 4 },
     })
-      .setOrigin(0.5)
+      .setOrigin(0.5, 0)
       .setInteractive({ useHandCursor: true });
 
     botao.on("pointerover", () => botao.setColor("#ffff00"));

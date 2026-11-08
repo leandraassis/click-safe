@@ -1,4 +1,5 @@
 import criarJanela from "./Janela.js";
+import { formatarValor } from "./formatarValor.js";
 
 const LARGURA = 300;
 const MARGEM = 6;
@@ -9,10 +10,6 @@ const COR_TEXTO = "#ffffff";
 const COR_ACERTO = "#00ff00";
 const COR_ERRO = "#ff6666";
 const COR_APAGADA = "#c8c8d8";
-
-function formatarValor(valor) {
-  return valor < 0 ? `-R$ ${-valor}` : `R$ ${valor}`;
-}
 
 function montarLinhas(caso, resultado, sinais) {
   const veredito = resultado.correta ? "ACERTOU" : "ERROU";

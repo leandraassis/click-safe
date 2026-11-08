@@ -147,6 +147,7 @@ export class MainScene extends Phaser.Scene {
       this.scene.launch("ResultadoScene", {
         infos: this.filaCasos.pegarInfosFase(),
         resultados: this.filaCasos.resultados,
+        avisoFimDoDia: briefingFase1.avisoFimDoDia,
       });
     });
   }

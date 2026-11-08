@@ -7,4 +7,5 @@ export const briefingFase1 = {
     "Atenção: bloquear uma mensagem verdadeira também prejudica quem confiou em nós.",
   ],
   assinatura: "Chefia",
+  avisoFimDoDia: "Hoje relevamos, mas a partir de amanhã seus erros custarão caro.",
 };

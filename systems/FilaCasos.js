@@ -6,6 +6,8 @@ const VALORES = {
   ligacaoErrada: -1,
 };
 
+export const META_FUNDO_CIRURGIA = 600;
+
 export class FilaCasos {
   constructor(faseId, todosCasos) {
     this.faseId = faseId;
@@ -42,6 +44,7 @@ export class FilaCasos {
 
     const resultado = {
       casoId: this.casoAtual.id,
+      encaminhadoPor: this.casoAtual.encaminhadoPor,
       decisao,
       correta,
       ehPhishing: this.casoAtual.ehPhishing,
