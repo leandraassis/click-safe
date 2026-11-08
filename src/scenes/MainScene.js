@@ -3,10 +3,12 @@ import criarJanela from "../ui/Janela.js";
 import { popularJanelaEmail } from "../ui/JanelaEmail.js";
 import { popularJanelaRegras } from "../ui/JanelaRegras.js";
 import { criarJanelaLaudo } from "../ui/JanelaLaudo.js";
+import { criarJanelaBriefing } from "../ui/JanelaBriefing.js";
 import { SelecaoManager } from "../../systems/SelecaoManager.js";
 import { FilaCasos } from "../../systems/FilaCasos.js";
 import { casosFase1 } from "../../data/casos/casosFase1.js";
 import { regras, dominiosOficiais } from "../../data/regras.js";
+import { briefingFase1 } from "../../data/briefings.js";
 
 const LAUDO_X = 170;
 const LAUDO_Y = 10;
@@ -29,6 +31,7 @@ export class MainScene extends Phaser.Scene {
     this.janelaEmail = null;
     this.selecaoManager = new SelecaoManager();
     this.filaCasos = new FilaCasos(1, casosFase1);
+    this.expedienteIniciado = false;
 
     const spritePc = this.add.image(320, 180, "pc");
     spritePc.setDisplaySize(560, 320);
@@ -38,6 +41,14 @@ export class MainScene extends Phaser.Scene {
 
     this.criarIconeRegras();
     this.criarIconeEmail();
+
+    this.abrirBriefing();
+  }
+
+  abrirBriefing() {
+    criarJanelaBriefing(this, LAUDO_X, 20, briefingFase1, dominiosOficiais, () => {
+      this.expedienteIniciado = true;
+    });
   }
 
   criarIconeEnviar() {
@@ -69,6 +80,8 @@ export class MainScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     spriteEmail.on("pointerdown", () => {
+      if (!this.expedienteIniciado) return;
+
       if (this.janelaEmail) {
         this.janelaEmail.setVisible(true);
       } else if (this.filaCasos.temProximo()) {
