@@ -114,7 +114,21 @@ export class MainScene extends Phaser.Scene {
   }
 
   encerrarDia() {
-    this.time.delayedCall(1500, () => {
+    const botao = this.add.text(320, 296, "[ ENCERRAR EXPEDIENTE ]", {
+      fontSize: "11px",
+      fontFamily: "monospace",
+      color: "#ffffff",
+      backgroundColor: "#0c0c2a",
+      padding: { x: 8, y: 4 },
+    })
+      .setOrigin(0.5)
+      .setInteractive({ useHandCursor: true });
+
+    botao.on("pointerover", () => botao.setColor("#ffff00"));
+    botao.on("pointerout", () => botao.setColor("#ffffff"));
+
+    botao.on("pointerdown", () => {
+      botao.destroy();
       this.scene.pause();
 
       this.scene.launch("ResultadoScene", {
