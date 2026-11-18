@@ -1,6 +1,8 @@
 import Phaser from "phaser";
 import { MainScene } from "./scenes/MainScene";
 import { ResultadoScene } from "./scenes/ResultadoScene";
+import { InicioScene } from "./scenes/InicioScene";
+import { CenaTextoScene } from "./scenes/CenaTextoScene";
 
 const config = {
   type: Phaser.AUTO,
@@ -11,7 +13,7 @@ const config = {
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
   pixelArt: true,
-  scene: [MainScene, ResultadoScene],
+  scene: [InicioScene, CenaTextoScene, MainScene, ResultadoScene],
 };
 
 new Phaser.Game(config);
