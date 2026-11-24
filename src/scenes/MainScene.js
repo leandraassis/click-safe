@@ -6,9 +6,8 @@ import { criarJanelaLaudo } from "../ui/JanelaLaudo.js";
 import { criarJanelaBriefing } from "../ui/JanelaBriefing.js";
 import { SelecaoManager } from "../../systems/SelecaoManager.js";
 import { FilaCasos } from "../../systems/FilaCasos.js";
-import { casosFase1 } from "../../data/casos/casosFase1.js";
 import { regras, dominiosOficiais } from "../../data/regras.js";
-import { briefingFase1 } from "../../data/briefings.js";
+import { dias } from "../../data/dias.js";
 
 const LAUDO_X = 170;
 const LAUDO_Y = 10;
@@ -17,6 +16,12 @@ const LAUDO_DESLOCAMENTO = 8;
 export class MainScene extends Phaser.Scene {
   constructor() {
     super("MainScene");
+  }
+
+  init({ dia = 1, fundo = 0 } = {}) {
+    this.dia = dia;
+    this.fundo = fundo;
+    this.dadosDia = dias[dia];
   }
 
   preload() {
@@ -30,7 +35,7 @@ export class MainScene extends Phaser.Scene {
     this.janelaRegras = null;
     this.janelaEmail = null;
     this.selecaoManager = new SelecaoManager();
-    this.filaCasos = new FilaCasos(1, casosFase1);
+    this.filaCasos = new FilaCasos(this.dia, this.dadosDia.casos);
     this.expedienteIniciado = false;
 
     const spritePc = this.add.image(320, 180, "pc");
@@ -46,7 +51,7 @@ export class MainScene extends Phaser.Scene {
   }
 
   abrirBriefing() {
-    criarJanelaBriefing(this, LAUDO_X, 20, briefingFase1, dominiosOficiais, () => {
+    criarJanelaBriefing(this, LAUDO_X, 20, this.dadosDia.briefing, dominiosOficiais, () => {
       this.expedienteIniciado = true;
     });
   }
@@ -147,7 +152,8 @@ export class MainScene extends Phaser.Scene {
       this.scene.launch("ResultadoScene", {
         infos: this.filaCasos.pegarInfosFase(),
         resultados: this.filaCasos.resultados,
-        avisoFimDoDia: briefingFase1.avisoFimDoDia,
+        avisoFimDoDia: this.dadosDia.briefing.avisoFimDoDia,
+        fundoAnterior: this.fundo,
       });
     });
   }

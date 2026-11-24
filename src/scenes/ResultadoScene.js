@@ -1,6 +1,8 @@
 import Phaser from "phaser";
 import { META_FUNDO_CIRURGIA } from "../../systems/FilaCasos.js";
 import { formatarValor } from "../ui/formatarValor.js";
+import { montarFimDoDia } from "../../systems/Progressao.js";
+import { ULTIMO_DIA } from "../../data/dias.js";
 
 const ESQUERDA = 110;
 const DIREITA = 530;
@@ -25,10 +27,11 @@ export class ResultadoScene extends Phaser.Scene {
     super("ResultadoScene");
   }
 
-  init({ infos, resultados, avisoFimDoDia }) {
+  init({ infos, resultados, avisoFimDoDia, fundoAnterior = 0 }) {
     this.infos = infos;
     this.resultados = resultados;
     this.avisoFimDoDia = avisoFimDoDia;
+    this.fundo = fundoAnterior + infos.valorDia;
   }
 
   create() {
@@ -83,7 +86,7 @@ export class ResultadoScene extends Phaser.Scene {
       y += aviso.height + 12;
     }
 
-    this.criarBotaoJogarDeNovo(y);
+    this.criarBotaoProximoDia(y);
   }
 
   escreverLinha(y, texto, valor, cor) {
@@ -110,7 +113,7 @@ export class ResultadoScene extends Phaser.Scene {
   }
 
   desenharFundo(y) {
-    const fundo = this.infos.valorDia;
+    const fundo = this.fundo;
 
     const texto = this.add.text(
       320,
@@ -131,8 +134,10 @@ export class ResultadoScene extends Phaser.Scene {
     return y + 8 + 10;
   }
 
-  criarBotaoJogarDeNovo(y) {
-    const botao = this.add.text(320, y, "[ JOGAR DE NOVO ]", {
+  criarBotaoProximoDia(y) {
+    const rotulo = this.infos.faseId < ULTIMO_DIA ? "[ PRÓXIMO DIA ]" : "[ CONTINUAR ]";
+
+    const botao = this.add.text(320, y, rotulo, {
       fontSize: "12px",
       fontFamily: "monospace",
       color: "#ffffff",
@@ -146,8 +151,9 @@ export class ResultadoScene extends Phaser.Scene {
     botao.on("pointerout", () => botao.setColor("#ffffff"));
 
     botao.on("pointerdown", () => {
-      this.scene.stop();
-      this.scene.get("MainScene").scene.restart();
+      const fimDoDia = montarFimDoDia(this.infos.faseId, this.fundo);
+      this.scene.start("CenaTextoScene", fimDoDia);
+      this.scene.stop("MainScene");
     });
   }
 
