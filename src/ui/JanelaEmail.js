@@ -40,6 +40,21 @@ export function popularJanelaEmail(scene, janela, caso, selecaoManager) {
     textosPorId[id] = textoObj;
   });
 
+  if (caso.linkReal && textosPorId.link) {
+    const destino = scene.add.text(6, y + 3, "", {
+      fontSize: "9px",
+      fontFamily: "monospace",
+      color: "#ffcc66",
+      wordWrap: { width: 230, useAdvancedWrap: true },
+    }).setVisible(false);
+    janela.add(destino);
+
+    textosPorId.link.on("pointerover", () => {
+      destino.setText(`Destino real: ${caso.linkReal}`).setVisible(true);
+    });
+    textosPorId.link.on("pointerout", () => destino.setVisible(false));
+  }
+
   const aoSelecionarElemento = (id) => {
     if (textosPorId[id]) textosPorId[id].setColor("#ffff00");
   };

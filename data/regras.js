@@ -2,14 +2,22 @@ export const regras = [
   {
     id: "remetente-nao-oficial",
     texto: "O remetente não usa o domínio oficial da organização",
+    desdeODia: 1,
   },
   {
     id: "link-nao-oficial",
     texto: "O link não leva ao site oficial ou esconde o endereço real",
+    desdeODia: 1,
   },
   {
     id: "pressa-ameaca",
     texto: "Pressa ou ameaça para você agir sem pensar",
+    desdeODia: 1,
+  },
+  {
+    id: "pede-dados",
+    texto: "Pede senha, código ou dados do cartão",
+    desdeODia: 2,
   },
 ];
 

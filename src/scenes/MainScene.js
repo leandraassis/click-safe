@@ -35,7 +35,7 @@ export class MainScene extends Phaser.Scene {
     this.janelaRegras = null;
     this.janelaEmail = null;
     this.selecaoManager = new SelecaoManager();
-    this.filaCasos = new FilaCasos(this.dia, this.dadosDia.casos);
+    this.filaCasos = new FilaCasos(this.dia, this.dadosDia.casos, this.dadosDia.multiplicador);
     this.expedienteIniciado = false;
 
     const spritePc = this.add.image(320, 180, "pc");
@@ -195,8 +195,9 @@ export class MainScene extends Phaser.Scene {
       if (this.janelaRegras) {
         this.janelaRegras.setVisible(true);
       } else {
-        this.janelaRegras = criarJanela(this, 200, 60, 200, 190, "REGRAS");
-        popularJanelaRegras(this, this.janelaRegras, regras, dominiosOficiais, this.selecaoManager);
+        this.janelaRegras = criarJanela(this, 200, 60, 200, 205, "REGRAS");
+        const regrasDoDia = regras.filter((regra) => regra.desdeODia <= this.dia);
+        popularJanelaRegras(this, this.janelaRegras, regrasDoDia, dominiosOficiais, this.selecaoManager);
       }
     });
   }

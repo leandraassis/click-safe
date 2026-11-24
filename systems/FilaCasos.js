@@ -9,8 +9,9 @@ const VALORES = {
 export const META_FUNDO_CIRURGIA = 600;
 
 export class FilaCasos {
-  constructor(faseId, todosCasos) {
+  constructor(faseId, todosCasos, multiplicador = 1) {
     this.faseId = faseId;
+    this.multiplicador = multiplicador;
     this.relevarDescontos = faseId === 1;
     this.casos = todosCasos.filter((caso) => !caso.fixo);
     this.casoAtual = null;
@@ -60,17 +61,19 @@ export class FilaCasos {
   }
 
   calcularValores(correta, sinaisEncontrados, ligacoesErradas) {
+    const m = this.multiplicador;
+
     const ganho = correta
-      ? VALORES.decisaoCorreta + sinaisEncontrados * VALORES.sinalProvado
+      ? (VALORES.decisaoCorreta + sinaisEncontrados * VALORES.sinalProvado) * m
       : 0;
 
     let piso = 0;
     if (!correta) {
-      piso = this.casoAtual.ehPhishing ? VALORES.golpeAprovado : VALORES.legitimoBloqueado;
+      piso = (this.casoAtual.ehPhishing ? VALORES.golpeAprovado : VALORES.legitimoBloqueado) * m;
     }
 
     const valorComDescontos = Math.max(
-      ganho + piso + ligacoesErradas * VALORES.ligacaoErrada,
+      ganho + piso + ligacoesErradas * VALORES.ligacaoErrada * m,
       piso
     );
 
