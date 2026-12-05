@@ -1,27 +1,32 @@
+import { COR, criarTexto } from "../config/tema.js";
+
+const ALTURA_BARRA = 18;
+const LADO_BOTAO = 11;
+
+const NINE_SLICE = { esquerda: 4, direita: 4, cima: 21, baixo: 4 };
+
 export default function criarJanela(scene, x, y, largura, altura, titulo, fechavel = false) {
   const janela = scene.add.container(x, y);
-
-  const fundo = scene.add.rectangle(0, 0, largura, altura, 0x3a3d67, 0.95)
+  const moldura = scene.add.nineslice(
+    0, 0, "janela", undefined, largura, altura,
+    NINE_SLICE.esquerda, NINE_SLICE.direita, NINE_SLICE.cima, NINE_SLICE.baixo
+  )
     .setOrigin(0)
-    .setStrokeStyle(1, 0x0c0c2a);
+    .setName("moldura");
 
-  const barraTitulo = scene.add.rectangle(0, 0, largura, 16, 0x0c0c2a)
+  const barraTitulo = scene.add.zone(0, 0, largura, ALTURA_BARRA)
     .setOrigin(0)
     .setInteractive({ draggable: true });
 
-  const textoTitulo = scene.add.text(4, 2, titulo, {
-    fontSize: "11px",
-    fontFamily: "monospace",
-    color: "#ffff",
-  });
+  const textoTitulo = criarTexto(scene, 5, 4, titulo, COR.textoClaro);
 
-  const botaoMinimizar = scene.add.text(largura - 14, 1, "X", {
-    fontSize: "12px",
-    fontFamily: "monospace",
-    color: "#ffff",
-  }).setInteractive();
+  const xBotao = largura - LADO_BOTAO - 4;
+  const yBotao = Math.floor((ALTURA_BARRA - LADO_BOTAO) / 2) + 1;
+  const botaoMinimizar = scene.add.image(xBotao, yBotao, "botao-fechar")
+    .setOrigin(0)
+    .setInteractive();
 
-  janela.add([fundo, barraTitulo, textoTitulo, botaoMinimizar]);
+  janela.add([moldura, barraTitulo, textoTitulo, botaoMinimizar]);
 
   barraTitulo.on("drag", (pointer) => {
     janela.x += pointer.x - pointer.prevPosition.x;
@@ -31,7 +36,7 @@ export default function criarJanela(scene, x, y, largura, altura, titulo, fechav
 
   barraTitulo.on("dragend", (pointer) => {
     janela.emit("dragend", pointer);
-  }); 
+  });
 
   botaoMinimizar.on("pointerdown", () => {
     if (fechavel) {
@@ -42,4 +47,16 @@ export default function criarJanela(scene, x, y, largura, altura, titulo, fechav
   });
 
   return janela;
+}
+
+export const MARGEM = 9;
+export const TOPO_CONTEUDO = 28;
+
+export function larguraDaJanela(janela) {
+  return janela.getByName("moldura").width;
+}
+
+export function ajustarAltura(janela, altura) {
+  const moldura = janela.getByName("moldura");
+  moldura.setSize(moldura.width, altura);
 }
