@@ -15,6 +15,10 @@ export class InicioScene extends Phaser.Scene {
     this.load.image("barra-tarefas", "assets/ui/barra-tarefas.png");
     this.load.image("botao", "assets/ui/botao.png");
     this.load.image("bandeja", "assets/ui/bandeja.png");
+
+    for (const nome of ["regras", "email", "agenda", "enviar", "lixeira"]) {
+      this.load.image(`icone-${nome}`, `assets/icones/${nome}.png`);
+    }
   }
 
   create() {

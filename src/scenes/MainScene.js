@@ -7,6 +7,7 @@ import { criarJanelaLaudo } from "../ui/JanelaLaudo.js";
 import { criarJanelaBriefing } from "../ui/JanelaBriefing.js";
 import { criarPapelDeParede } from "../ui/PapelDeParede.js";
 import { criarBarraTarefas } from "../ui/BarraTarefas.js";
+import { criarIcone } from "../ui/Icone.js";
 import { SelecaoManager } from "../../systems/SelecaoManager.js";
 import { FilaCasos } from "../../systems/FilaCasos.js";
 import { regras, dominiosOficiais } from "../../data/regras.js";
@@ -18,6 +19,14 @@ const LAUDO_X = 24;
 const LAUDO_Y = 4;
 const LAUDO_DESLOCAMENTO = 8;
 
+const ICONES = {
+  regras: [36, 14],
+  email: [36, 68],
+  agenda: [36, 122],
+  enviar: [36, 284],
+  lixeira: [604, 284],
+};
+
 export class MainScene extends Phaser.Scene {
   constructor() {
     super("MainScene");
@@ -27,12 +36,6 @@ export class MainScene extends Phaser.Scene {
     this.dia = dia;
     this.fundo = fundo;
     this.dadosDia = dias[dia];
-  }
-
-  preload() {
-    this.load.image("pasta", "assets/paste-rules.png");
-    this.load.image("lixeira", "assets/paste-rules.png");
-    this.load.image("enviar", "assets/paste-rules.png");
   }
 
   create() {
@@ -64,34 +67,17 @@ export class MainScene extends Phaser.Scene {
   }
 
   criarIconeEnviar() {
-    this.zonaEnviar = this.add.image(100, 260, "enviar").setScale(0.7);
-
-    this.add.text(102, 280, "ENVIAR", {
-      fontSize: "11px",
-      fontFamily: "monospace",
-    }).setOrigin(0.5);
-  }  
+    this.zonaEnviar = criarIcone(this, ...ICONES.enviar, "icone-enviar", "ENVIAR");
+  }
 
   criarIconeLixeira() {
-    this.zonaLixeira = this.add.image(540, 260, "lixeira").setScale(0.7);
-
-    this.add.text(542, 280, "LIXEIRA", {
-      fontSize: "11px",
-      fontFamily: "monospace",
-    }).setOrigin(0.5);
+    this.zonaLixeira = criarIcone(this, ...ICONES.lixeira, "icone-lixeira", "LIXEIRA");
   }
 
   criarIconeEmail() {
-    const spriteEmail = this.add.image(100, 120, "pasta").setInteractive();
-    spriteEmail.setScale(0.7);
-    this.configurarCursor(spriteEmail);
+    const areaEmail = criarIcone(this, ...ICONES.email, "icone-email", "EMAIL");
 
-    this.add.text(102, 140, "EMAIL", {
-      fontSize: "11px",
-      fontFamily: "monospace",
-    }).setOrigin(0.5);
-
-    spriteEmail.on("pointerdown", () => {
+    areaEmail.on("pointerdown", () => {
       if (!this.expedienteIniciado) return;
 
       if (this.janelaEmail) {
@@ -195,16 +181,9 @@ export class MainScene extends Phaser.Scene {
   }
 
   criarIconeRegras() {
-    const spriteRules = this.add.image(100, 75, "pasta").setInteractive();
-    spriteRules.setScale(0.7);
-    this.configurarCursor(spriteRules);
+    const areaRegras = criarIcone(this, ...ICONES.regras, "icone-regras", "REGRAS");
 
-    this.add.text(102, 95, "REGRAS", {
-      fontSize: "11px",
-      fontFamily: "monospace",
-    }).setOrigin(0.5);
-
-    spriteRules.on("pointerdown", () => {
+    areaRegras.on("pointerdown", () => {
       if (this.janelaRegras) {
         this.janelaRegras.setVisible(true);
       } else {
@@ -216,31 +195,15 @@ export class MainScene extends Phaser.Scene {
   }
 
   criarIconeAgenda() {
-    const spriteAgenda = this.add.image(100, 165, "pasta").setInteractive();
-    spriteAgenda.setScale(0.7);
-    this.configurarCursor(spriteAgenda);
+    const areaAgenda = criarIcone(this, ...ICONES.agenda, "icone-agenda", "AGENDA");
 
-    this.add.text(102, 185, "AGENDA", {
-      fontSize: "11px",
-      fontFamily: "monospace",
-    }).setOrigin(0.5);
-
-    spriteAgenda.on("pointerdown", () => {
+    areaAgenda.on("pointerdown", () => {
       if (this.janelaAgenda) {
         this.janelaAgenda.setVisible(true);
       } else {
         this.janelaAgenda = criarJanela(this, 254, 4, 380, 100, "AGENDA DE CONTATOS DA VILA");
         popularJanelaAgenda(this, this.janelaAgenda, contatos, rodapeAgenda);
       }
-    });
-  }
-
-  configurarCursor(sprite) {
-    sprite.on("pointerover", () => {
-      this.game.canvas.style.cursor = "pointer";
-    });
-    sprite.on("pointerout", () => {
-      this.game.canvas.style.cursor = "default";
     });
   }
 }
