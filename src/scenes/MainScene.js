@@ -56,7 +56,7 @@ export class MainScene extends Phaser.Scene {
   }
 
   abrirBriefing() {
-    criarJanelaBriefing(this, this.dadosDia.briefing, this.dominiosDoDia, () => {
+    criarJanelaBriefing(this, this.dadosDia.briefing, () => {
       this.expedienteIniciado = true;
     });
   }

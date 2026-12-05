@@ -6,10 +6,9 @@ const LARGURA_TELA = 640;
 const ALTURA_TELA = 360;
 const PADDING_BOTAO_X = 8;
 const ALTURA_BOTAO = 18;
-const ESPACO = 2;
 const ESPACO_PARAGRAFO = 8;
 
-export function criarJanelaBriefing(scene, briefing, dominios, aoComecar) {
+export function criarJanelaBriefing(scene, briefing, aoComecar) {
   const larguraTexto = LARGURA - MARGEM * 2;
   const conteudo = [];
   let yAtual = TOPO_CONTEUDO;
@@ -22,21 +21,6 @@ export function criarJanelaBriefing(scene, briefing, dominios, aoComecar) {
 
   escrever(`De: ${briefing.remetente}`, COR.textoFraco, ESPACO_PARAGRAFO);
   briefing.paragrafos.forEach((paragrafo) => escrever(paragrafo, COR.texto, ESPACO_PARAGRAFO));
-
-  if (dominios.length > 0) {
-    escrever("Domínios oficiais da Vila:", COR.texto, ESPACO);
-
-    const comoTexto = ({ organizacao, dominio }) => `${organizacao}: ${dominio}`;
-    const colunaEsquerda = dominios.filter((_, i) => i % 2 === 0).map(comoTexto).join("\n");
-    const colunaDireita = dominios.filter((_, i) => i % 2 === 1).map(comoTexto).join("\n");
-    const xDireita = MARGEM + larguraTexto / 2;
-
-    const esquerda = criarTexto(scene, MARGEM, yAtual, colunaEsquerda, COR.link);
-    const direita = criarTexto(scene, xDireita, yAtual, colunaDireita, COR.link);
-    conteudo.push(esquerda, direita);
-    yAtual += Math.max(esquerda.height, direita.height) + ESPACO_PARAGRAFO;
-  }
-
   escrever(briefing.assinatura, COR.texto, ESPACO_PARAGRAFO);
 
   const textoBotao = criarTexto(scene, 0, 0, "[ COMEÇAR O EXPEDIENTE ]", COR.textoClaro);
