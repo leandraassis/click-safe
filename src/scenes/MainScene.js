@@ -27,6 +27,12 @@ const ICONES = {
   lixeira: [604, 284],
 };
 
+const JANELAS = {
+  regras: [70, 8, 234],
+  email: [308, 8, 328],
+  agenda: [70, 4, 380],
+};
+
 export class MainScene extends Phaser.Scene {
   constructor() {
     super("MainScene");
@@ -85,7 +91,7 @@ export class MainScene extends Phaser.Scene {
       } else if (this.filaCasos.temProximo()) {
         const caso = this.filaCasos.puxarProximo();
         this.selecaoManager.definirCaso(caso);
-        this.janelaEmail = criarJanela(this, 120, 24, 328, 100, "EMAIL");
+        this.janelaEmail = criarJanela(this, ...JANELAS.email, 100, "EMAIL");
         popularJanelaEmail(this, this.janelaEmail, caso, this.selecaoManager);
 
         this.janelaEmail.on("drag", (pointer) => {
@@ -187,7 +193,7 @@ export class MainScene extends Phaser.Scene {
       if (this.janelaRegras) {
         this.janelaRegras.setVisible(true);
       } else {
-        this.janelaRegras = criarJanela(this, 410, 40, 220, 100, "REGRAS");
+        this.janelaRegras = criarJanela(this, ...JANELAS.regras, 100, "REGRAS");
         const regrasDoDia = regras.filter((regra) => regra.desdeODia <= this.dia);
         popularJanelaRegras(this, this.janelaRegras, regrasDoDia, this.dominiosDoDia, this.selecaoManager);
       }
@@ -201,7 +207,7 @@ export class MainScene extends Phaser.Scene {
       if (this.janelaAgenda) {
         this.janelaAgenda.setVisible(true);
       } else {
-        this.janelaAgenda = criarJanela(this, 254, 4, 380, 100, "AGENDA DE CONTATOS DA VILA");
+        this.janelaAgenda = criarJanela(this, ...JANELAS.agenda, 100, "AGENDA DE CONTATOS DA VILA");
         popularJanelaAgenda(this, this.janelaAgenda, contatos, rodapeAgenda);
       }
     });
