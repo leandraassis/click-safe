@@ -1,15 +1,9 @@
-import criarJanela from "./Janela.js";
+import criarJanela, { MARGEM, TOPO_CONTEUDO, ajustarAltura } from "./Janela.js";
 import { formatarValor } from "./formatarValor.js";
+import { COR, criarTexto } from "../config/tema.js";
 
-const LARGURA = 300;
-const MARGEM = 6;
-const TOPO = 22;
-const ESPACO = 4;
-
-const COR_TEXTO = "#ffffff";
-const COR_ACERTO = "#00ff00";
-const COR_ERRO = "#ff6666";
-const COR_APAGADA = "#c8c8d8";
+const LARGURA = 560;
+const ESPACO = 6;
 
 function montarLinhas(caso, resultado, sinais) {
   const veredito = resultado.correta ? "ACERTOU" : "ERROU";
@@ -17,42 +11,42 @@ function montarLinhas(caso, resultado, sinais) {
   const destino = resultado.decisao === "lixeira" ? "foi para a lixeira" : "foi enviado";
 
   const linhas = [
-    { texto: `Assunto: ${caso.assunto}`, cor: COR_TEXTO },
+    { texto: `Assunto: ${caso.assunto}`, cor: COR.textoFraco },
     {
       texto: `${veredito}: ${oQueEra} e ${destino}.`,
-      cor: resultado.correta ? COR_ACERTO : COR_ERRO,
+      cor: resultado.correta ? COR.seguro : COR.perigo,
     },
   ];
 
   if (sinais.length > 0) {
     linhas.push({
       texto: `Sinais provados: ${resultado.sinaisEncontrados} de ${resultado.totalSinais}`,
-      cor: COR_TEXTO,
+      cor: COR.texto,
     });
 
     sinais.forEach((sinal) => {
       linhas.push({
         texto: `${sinal.provado ? "[x]" : "[ ]"} ${sinal.explicacao}`,
-        cor: sinal.provado ? COR_ACERTO : COR_APAGADA,
+        cor: sinal.provado ? COR.seguro : COR.textoFraco,
       });
     });
   }
 
   if (caso.explicacaoGeral) {
     const rotulo = caso.ehPhishing ? "Explicação geral" : "Por que é legítimo";
-    linhas.push({ texto: `${rotulo}: ${caso.explicacaoGeral}`, cor: COR_TEXTO });
+    linhas.push({ texto: `${rotulo}: ${caso.explicacaoGeral}`, cor: COR.texto });
   }
 
   if (!resultado.correta) {
-    linhas.push({ texto: `Consequência: ${caso.consequencia}`, cor: COR_ERRO });
+    linhas.push({ texto: `Consequência: ${caso.consequencia}`, cor: COR.perigo });
   }
 
-  linhas.push({ texto: `Valor do caso: ${formatarValor(resultado.valor)}`, cor: COR_TEXTO });
+  linhas.push({ texto: `Valor do caso: ${formatarValor(resultado.valor)}`, cor: COR.texto });
 
   if (resultado.descontoRelevado > 0) {
     linhas.push({
       texto: `Desconto relevado (período de experiência): R$ ${resultado.descontoRelevado}`,
-      cor: COR_APAGADA,
+      cor: COR.textoFraco,
     });
   }
 
@@ -60,22 +54,16 @@ function montarLinhas(caso, resultado, sinais) {
 }
 
 export function criarJanelaLaudo(scene, x, y, caso, resultado, sinais) {
-  let yAtual = TOPO;
+  const janela = criarJanela(scene, x, y, LARGURA, 100, `LAUDO: ${caso.encaminhadoPor}`, true);
+  let yAtual = TOPO_CONTEUDO;
 
-  const textos = montarLinhas(caso, resultado, sinais).map(({ texto, cor }) => {
-    const textoObj = scene.add.text(MARGEM, yAtual, texto, {
-      fontSize: "9px",
-      fontFamily: "monospace",
-      color: cor,
-      wordWrap: { width: LARGURA - MARGEM * 2 },
-    });
+  montarLinhas(caso, resultado, sinais).forEach(({ texto, cor }) => {
+    const textoObj = criarTexto(scene, MARGEM, yAtual, texto, cor, { larguraMaxima: LARGURA - MARGEM * 2 });
+    janela.add(textoObj);
     yAtual += textoObj.height + ESPACO;
-    return textoObj;
   });
 
-  const janela = criarJanela(scene, x, y, LARGURA, yAtual, `LAUDO: ${caso.encaminhadoPor}`, true);
-
-  janela.add(textos);
-
+  ajustarAltura(janela, yAtual + MARGEM - ESPACO);
+  
   return janela;
 }

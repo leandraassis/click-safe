@@ -1,69 +1,72 @@
+import { COR, criarTexto } from "../config/tema.js";
+import { MARGEM, TOPO_CONTEUDO, larguraDaJanela, ajustarAltura } from "./Janela.js";
+
+const LARGURA_NUMERO = 15;
+const ESPACO = 2;
+const ESPACO_REGRA = 6;
+const ESPACO_BLOCO = 8;
+const DURACAO_RESULTADO = 600;
+
 export function popularJanelaRegras(scene, janela, regras, dominios, selecaoManager) {
-  const textosPorId = {};
+  const larguraTexto = larguraDaJanela(janela) - MARGEM * 2;
+  const porId = {};
   const timers = [];
 
-  let y = 22;
+  let y = TOPO_CONTEUDO;
 
-  regras.forEach((regra) => {
-    const regraText = scene.add.text(6, y, regra.texto, {
-      fontSize: "9px",
-      fontFamily: "monospace",
-      color: "#ffffff",
-      wordWrap: { width: 190 },
+  regras.forEach((regra, indice) => {
+    const xTexto = MARGEM + LARGURA_NUMERO;
+    const numero = criarTexto(scene, MARGEM, y, `${indice + 1}.`, COR.textoFraco);
+    const regraText = criarTexto(scene, xTexto, y, regra.texto, COR.texto, {
+      larguraMaxima: larguraTexto - LARGURA_NUMERO,
     }).setInteractive();
 
-    y += regraText.height + 3;
-
     regraText.setData("regraId", regra.id);
+    regraText.on("pointerdown", () => selecaoManager.selecionarRegra(regra.id));
 
-    regraText.on("pointerdown", () => {
-      selecaoManager.selecionarRegra(regra.id);
-    });
+    const realce = scene.add.rectangle(xTexto - 2, y - 2, regraText.width + 4, regraText.height + 2, COR.destaque)
+      .setOrigin(0)
+      .setVisible(false);
 
-    janela.add(regraText);
-    textosPorId[regra.id] = regraText;
+    janela.add([numero, realce, regraText]);
+    porId[regra.id] = { regraText, realce };
+    y += regraText.height + ESPACO_REGRA;
   });
 
   if (dominios.length > 0) {
-    const tituloAnexo = scene.add.text(6, y + 6, "Anexo: domínios oficiais", {
-      fontSize: "9px",
-      fontFamily: "monospace",
-      color: "#ffcc66",
-    });
+    y += ESPACO_BLOCO - ESPACO_REGRA;
+    janela.add(scene.add.rectangle(MARGEM - 3, y, larguraTexto + 6, 1, COR.moldura).setOrigin(0));
+    y += ESPACO_BLOCO;
+
+    const tituloAnexo = criarTexto(scene, MARGEM, y, "Anexo: domínios oficiais", COR.textoFraco);
     janela.add(tituloAnexo);
-    y = tituloAnexo.y + tituloAnexo.height + 3;
+    y += tituloAnexo.height + ESPACO;
 
     dominios.forEach(({ organizacao, dominio }) => {
-      const dominioText = scene.add.text(6, y, `${organizacao}: ${dominio}`, {
-        fontSize: "9px",
-        fontFamily: "monospace",
-        color: "#cccccc",
-        wordWrap: { width: 190 },
+      const dominioText = criarTexto(scene, MARGEM, y, `${organizacao}: ${dominio}`, COR.link, {
+        larguraMaxima: larguraTexto,
       });
-
-      y += dominioText.height + 2;
       janela.add(dominioText);
+      y += dominioText.height + ESPACO;
     });
   }
 
-  const aoSelecionarRegra = (id) => {
-    if (textosPorId[id]) textosPorId[id].setColor("#ffff00");
+  ajustarAltura(janela, y + ESPACO_BLOCO - ESPACO);
+
+  const mostrarRealce = (id, cor) => {
+    if (porId[id]) porId[id].realce.setFillStyle(cor).setVisible(true);
+  };
+  const esconderRealce = (id) => {
+    if (porId[id]) porId[id].realce.setVisible(false);
   };
 
-  const aoDesmarcarRegra = (id) => {
-    if (textosPorId[id]) textosPorId[id].setColor("#ffffff");
-  };
+  const aoSelecionarRegra = (id) => mostrarRealce(id, COR.destaque);
+  const aoDesmarcarRegra = (id) => esconderRealce(id);
 
   const aoReceberResultado = ({ acerto, regraId }) => {
-    const textoObj = textosPorId[regraId];
-    if (!textoObj) return;
-
-    textoObj.setColor(acerto ? "#00ff00" : "#ff0000");
-
-    const timer = scene.time.delayedCall(600, () => {
-      textoObj.setColor("#ffffff");
-    });
-    timers.push(timer);
+    if (!porId[regraId]) return;
+    mostrarRealce(regraId, acerto ? COR.seguroClaro : COR.perigo);
+    timers.push(scene.time.delayedCall(DURACAO_RESULTADO, () => esconderRealce(regraId)));
   };
 
   selecaoManager.on("regra-selecionada", aoSelecionarRegra);

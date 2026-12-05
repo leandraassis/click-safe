@@ -1,66 +1,61 @@
-import criarJanela from "./Janela.js";
+import criarJanela, { MARGEM, TOPO_CONTEUDO } from "./Janela.js";
+import { COR, criarTexto } from "../config/tema.js";
 
-const LARGURA = 300;
-const MARGEM = 6;
-const TOPO = 22;
-const ESPACO = 4;
+const LARGURA = 560;
+const LARGURA_TELA = 640;
+const ALTURA_TELA = 360;
+const PADDING_BOTAO_X = 8;
+const ALTURA_BOTAO = 18;
+const ESPACO = 2;
 const ESPACO_PARAGRAFO = 8;
 
-const COR_TEXTO = "#ffffff";
-const COR_CABECALHO = "#c8c8d8";
-const COR_DOMINIO = "#66ccff";
+export function criarJanelaBriefing(scene, briefing, dominios, aoComecar) {
+  const larguraTexto = LARGURA - MARGEM * 2;
+  const conteudo = [];
+  let yAtual = TOPO_CONTEUDO;
 
-export function criarJanelaBriefing(scene, x, y, briefing, dominios, aoComecar) {
-  const linhas = [
-    { texto: `De: ${briefing.remetente}`, cor: COR_CABECALHO, espacoDepois: ESPACO },
-    { texto: `Assunto: ${briefing.assunto}`, cor: COR_CABECALHO, espacoDepois: ESPACO_PARAGRAFO },
-    ...briefing.paragrafos.map((paragrafo) => ({
-      texto: paragrafo,
-      cor: COR_TEXTO,
-      espacoDepois: ESPACO_PARAGRAFO,
-    })),
-
-    ...(dominios.length > 0
-      ? [
-          { texto: "Domínios oficiais da Vila:", cor: COR_TEXTO, espacoDepois: ESPACO },
-          {
-            texto: dominios.map(({ organizacao, dominio }) => `${organizacao}: ${dominio}`).join("\n"),
-            cor: COR_DOMINIO,
-            espacoDepois: ESPACO_PARAGRAFO,
-          },
-        ]
-      : []),
-    { texto: briefing.assinatura, cor: COR_TEXTO, espacoDepois: ESPACO_PARAGRAFO },
-  ];
-
-  let yAtual = TOPO;
-  const textos = linhas.map(({ texto, cor, espacoDepois }) => {
-    const textoObj = scene.add.text(MARGEM, yAtual, texto, {
-      fontSize: "9px",
-      fontFamily: "monospace",
-      color: cor,
-      wordWrap: { width: LARGURA - MARGEM * 2 },
-    });
+  const escrever = (texto, cor, espacoDepois) => {
+    const textoObj = criarTexto(scene, MARGEM, yAtual, texto, cor, { larguraMaxima: larguraTexto });
+    conteudo.push(textoObj);
     yAtual += textoObj.height + espacoDepois;
-    return textoObj;
-  });
+  };
 
-  const botao = scene.add.text(LARGURA / 2, yAtual, "[ COMEÇAR O EXPEDIENTE ]", {
-    fontSize: "11px",
-    fontFamily: "monospace",
-    color: COR_TEXTO,
-    backgroundColor: "#0c0c2a",
-    padding: { x: 8, y: 4 },
-  })
-    .setOrigin(0.5, 0)
+  escrever(`De: ${briefing.remetente}`, COR.textoFraco, ESPACO_PARAGRAFO);
+  briefing.paragrafos.forEach((paragrafo) => escrever(paragrafo, COR.texto, ESPACO_PARAGRAFO));
+
+  if (dominios.length > 0) {
+    escrever("Domínios oficiais da Vila:", COR.texto, ESPACO);
+
+    const comoTexto = ({ organizacao, dominio }) => `${organizacao}: ${dominio}`;
+    const colunaEsquerda = dominios.filter((_, i) => i % 2 === 0).map(comoTexto).join("\n");
+    const colunaDireita = dominios.filter((_, i) => i % 2 === 1).map(comoTexto).join("\n");
+    const xDireita = MARGEM + larguraTexto / 2;
+
+    const esquerda = criarTexto(scene, MARGEM, yAtual, colunaEsquerda, COR.link);
+    const direita = criarTexto(scene, xDireita, yAtual, colunaDireita, COR.link);
+    conteudo.push(esquerda, direita);
+    yAtual += Math.max(esquerda.height, direita.height) + ESPACO_PARAGRAFO;
+  }
+
+  escrever(briefing.assinatura, COR.texto, ESPACO_PARAGRAFO);
+
+  const textoBotao = criarTexto(scene, 0, 0, "[ COMEÇAR O EXPEDIENTE ]", COR.textoClaro);
+  const larguraBotao = textoBotao.width + PADDING_BOTAO_X * 2;
+  const xBotao = Math.floor((LARGURA - larguraBotao) / 2);
+  const botao = scene.add.rectangle(xBotao, yAtual, larguraBotao, ALTURA_BOTAO, COR.barraTitulo)
+    .setOrigin(0)
     .setInteractive({ useHandCursor: true });
-  yAtual += botao.height + MARGEM;
+  textoBotao.setPosition(xBotao + PADDING_BOTAO_X, yAtual + 4);
+  yAtual += ALTURA_BOTAO + MARGEM;
+
+  const x = Math.floor((LARGURA_TELA - LARGURA) / 2);
+  const y = Math.max(0, Math.floor((ALTURA_TELA - yAtual) / 2));
 
   const janela = criarJanela(scene, x, y, LARGURA, yAtual, `EMAIL: ${briefing.assunto}`, true);
-  janela.add([...textos, botao]);
+  janela.add([...conteudo, botao, textoBotao]);
 
-  botao.on("pointerover", () => botao.setColor("#ffff00"));
-  botao.on("pointerout", () => botao.setColor(COR_TEXTO));
+  botao.on("pointerover", () => textoBotao.setTint(COR.destaque));
+  botao.on("pointerout", () => textoBotao.setTint(COR.textoClaro));
   botao.on("pointerdown", () => janela.destroy());
 
   janela.once("destroy", aoComecar);

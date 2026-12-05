@@ -1,30 +1,31 @@
+import { COR, criarTexto } from "../config/tema.js";
+import { MARGEM, TOPO_CONTEUDO, larguraDaJanela, ajustarAltura } from "./Janela.js";
+
+const ESPACO_CONTATO = 2;
+const ESPACO_BLOCO = 8;
+const PADDING_PAPEL = 4;
+
 export function popularJanelaAgenda(scene, janela, contatos, rodape) {
-  let y = 22;
+  const larguraTexto = larguraDaJanela(janela) - MARGEM * 2;
+  let y = TOPO_CONTEUDO;
 
   contatos.forEach(({ nome, servico, email }) => {
-    const descricao = scene.add.text(6, y, `${nome}: ${servico}`, {
-      fontSize: "9px",
-      fontFamily: "monospace",
-      color: "#cccccc",
-      wordWrap: { width: 220 },
+    const descricao = criarTexto(scene, MARGEM, y, `${nome}: ${servico}`, COR.textoFraco, {
+      larguraMaxima: larguraTexto,
     });
-    y += descricao.height;
-
-    const endereco = scene.add.text(6, y, email, {
-      fontSize: "9px",
-      fontFamily: "monospace",
-      color: "#ffffff",
-    });
-    y += endereco.height + 3;
-
+    const endereco = criarTexto(scene, MARGEM, y + descricao.height, email, COR.texto);
     janela.add([descricao, endereco]);
+    y += descricao.height + endereco.height + ESPACO_CONTATO;
   });
 
-  const textoRodape = scene.add.text(6, y + 3, rodape, {
-    fontSize: "9px",
-    fontFamily: "monospace",
-    color: "#ffcc66",
-    wordWrap: { width: 220 },
+  y += ESPACO_BLOCO - ESPACO_CONTATO;
+  const textoRodape = criarTexto(scene, MARGEM + PADDING_PAPEL, y + PADDING_PAPEL, rodape, COR.texto, {
+    larguraMaxima: larguraTexto - PADDING_PAPEL * 2,
   });
-  janela.add(textoRodape);
+  const alturaPapel = textoRodape.height + PADDING_PAPEL * 2;
+  const bordaPapel = scene.add.rectangle(MARGEM, y - 2, larguraTexto, alturaPapel, COR.bordaNota).setOrigin(0);
+  const papel = scene.add.rectangle(MARGEM + 1, y - 1, larguraTexto - 2, alturaPapel - 2, COR.papelNota).setOrigin(0);
+  janela.add([bordaPapel, papel, textoRodape]);
+
+  ajustarAltura(janela, y - 2 + alturaPapel + ESPACO_BLOCO);
 }

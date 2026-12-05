@@ -11,8 +11,8 @@ import { regras, dominiosOficiais } from "../../data/regras.js";
 import { dias } from "../../data/dias.js";
 import { contatos, rodapeAgenda, AGENDA_DESDE_O_DIA } from "../../data/agenda.js";
 
-const LAUDO_X = 170;
-const LAUDO_Y = 10;
+const LAUDO_X = 24;
+const LAUDO_Y = 4;
 const LAUDO_DESLOCAMENTO = 8;
 
 export class MainScene extends Phaser.Scene {
@@ -56,7 +56,7 @@ export class MainScene extends Phaser.Scene {
   }
 
   abrirBriefing() {
-    criarJanelaBriefing(this, LAUDO_X, 20, this.dadosDia.briefing, this.dominiosDoDia, () => {
+    criarJanelaBriefing(this, this.dadosDia.briefing, this.dominiosDoDia, () => {
       this.expedienteIniciado = true;
     });
   }
@@ -97,7 +97,7 @@ export class MainScene extends Phaser.Scene {
       } else if (this.filaCasos.temProximo()) {
         const caso = this.filaCasos.puxarProximo();
         this.selecaoManager.definirCaso(caso);
-        this.janelaEmail = criarJanela(this, 250, 100, 250, 180, "EMAIL");
+        this.janelaEmail = criarJanela(this, 120, 24, 328, 100, "EMAIL");
         popularJanelaEmail(this, this.janelaEmail, caso, this.selecaoManager);
 
         this.janelaEmail.on("drag", (pointer) => {
@@ -200,8 +200,7 @@ export class MainScene extends Phaser.Scene {
       if (this.janelaRegras) {
         this.janelaRegras.setVisible(true);
       } else {
-        const alturaRegras = this.dominiosDoDia.length > 0 ? 205 : 132;
-        this.janelaRegras = criarJanela(this, 200, 60, 200, alturaRegras, "REGRAS");
+        this.janelaRegras = criarJanela(this, 410, 40, 220, 100, "REGRAS");
         const regrasDoDia = regras.filter((regra) => regra.desdeODia <= this.dia);
         popularJanelaRegras(this, this.janelaRegras, regrasDoDia, this.dominiosDoDia, this.selecaoManager);
       }
@@ -222,7 +221,7 @@ export class MainScene extends Phaser.Scene {
       if (this.janelaAgenda) {
         this.janelaAgenda.setVisible(true);
       } else {
-        this.janelaAgenda = criarJanela(this, 380, 20, 232, 270, "AGENDA DE CONTATOS DA VILA");
+        this.janelaAgenda = criarJanela(this, 254, 4, 380, 100, "AGENDA DE CONTATOS DA VILA");
         popularJanelaAgenda(this, this.janelaAgenda, contatos, rodapeAgenda);
       }
     });
