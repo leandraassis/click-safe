@@ -5,11 +5,14 @@ import { popularJanelaRegras } from "../ui/JanelaRegras.js";
 import { popularJanelaAgenda } from "../ui/JanelaAgenda.js";
 import { criarJanelaLaudo } from "../ui/JanelaLaudo.js";
 import { criarJanelaBriefing } from "../ui/JanelaBriefing.js";
+import { criarPapelDeParede } from "../ui/PapelDeParede.js";
+import { criarBarraTarefas } from "../ui/BarraTarefas.js";
 import { SelecaoManager } from "../../systems/SelecaoManager.js";
 import { FilaCasos } from "../../systems/FilaCasos.js";
 import { regras, dominiosOficiais } from "../../data/regras.js";
 import { dias } from "../../data/dias.js";
 import { contatos, rodapeAgenda, AGENDA_DESDE_O_DIA } from "../../data/agenda.js";
+import { horarioDoExpediente } from "../../systems/Expediente.js";
 
 const LAUDO_X = 24;
 const LAUDO_Y = 4;
@@ -27,7 +30,6 @@ export class MainScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.image("pc", "assets/gemini-finale.png");
     this.load.image("pasta", "assets/paste-rules.png");
     this.load.image("lixeira", "assets/paste-rules.png");
     this.load.image("enviar", "assets/paste-rules.png");
@@ -42,8 +44,8 @@ export class MainScene extends Phaser.Scene {
     this.filaCasos = new FilaCasos(this.dia, this.dadosDia.casos, this.dadosDia.multiplicador);
     this.expedienteIniciado = false;
 
-    const spritePc = this.add.image(320, 180, "pc");
-    spritePc.setDisplaySize(560, 320);
+    criarPapelDeParede(this);
+    this.barraTarefas = criarBarraTarefas(this, this.dia, this.fundo, horarioDoExpediente(0, this.dadosDia.casos.length));
 
     this.criarIconeEnviar();
     this.criarIconeLixeira();
@@ -117,6 +119,12 @@ export class MainScene extends Phaser.Scene {
             alvo,
             this.selecaoManager.totalSinaisEncontrados(),
             this.selecaoManager.totalLigacoesErradas()
+          );
+
+          this.barraTarefas.atualizarGanhos(this.fundo + this.filaCasos.pegarInfosFase().valorDia);
+          
+          this.barraTarefas.atualizarHorario(
+            horarioDoExpediente(this.filaCasos.resultados.length, this.dadosDia.casos.length)
           );
           this.retirarEmailDaMesa();
           this.abrirLaudo(caso, resultado, sinais);
