@@ -19,6 +19,11 @@ export const regras = [
     texto: "Pede senha, código ou dados do cartão",
     desdeODia: 2,
   },
+  {
+    id: "anexo-perigoso",
+    texto: "O anexo é um programa ou esconde o tipo do arquivo",
+    desdeODia: 3,
+  },
 ];
 
 export const dominiosOficiais = [

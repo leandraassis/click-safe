@@ -24,25 +24,27 @@ export function popularJanelaRegras(scene, janela, regras, dominios, selecaoMana
     textosPorId[regra.id] = regraText;
   });
 
-  const tituloAnexo = scene.add.text(6, y + 6, "Anexo: domínios oficiais", {
-    fontSize: "9px",
-    fontFamily: "monospace",
-    color: "#ffcc66",
-  });
-  janela.add(tituloAnexo);
-  y = tituloAnexo.y + tituloAnexo.height + 3;
-
-  dominios.forEach(({ organizacao, dominio }) => {
-    const dominioText = scene.add.text(6, y, `${organizacao}: ${dominio}`, {
+  if (dominios.length > 0) {
+    const tituloAnexo = scene.add.text(6, y + 6, "Anexo: domínios oficiais", {
       fontSize: "9px",
       fontFamily: "monospace",
-      color: "#cccccc",
-      wordWrap: { width: 190 },
+      color: "#ffcc66",
     });
+    janela.add(tituloAnexo);
+    y = tituloAnexo.y + tituloAnexo.height + 3;
 
-    y += dominioText.height + 2;
-    janela.add(dominioText);
-  });
+    dominios.forEach(({ organizacao, dominio }) => {
+      const dominioText = scene.add.text(6, y, `${organizacao}: ${dominio}`, {
+        fontSize: "9px",
+        fontFamily: "monospace",
+        color: "#cccccc",
+        wordWrap: { width: 190 },
+      });
+
+      y += dominioText.height + 2;
+      janela.add(dominioText);
+    });
+  }
 
   const aoSelecionarRegra = (id) => {
     if (textosPorId[id]) textosPorId[id].setColor("#ffff00");

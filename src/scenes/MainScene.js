@@ -2,12 +2,14 @@ import Phaser from "phaser";
 import criarJanela from "../ui/Janela.js";
 import { popularJanelaEmail } from "../ui/JanelaEmail.js";
 import { popularJanelaRegras } from "../ui/JanelaRegras.js";
+import { popularJanelaAgenda } from "../ui/JanelaAgenda.js";
 import { criarJanelaLaudo } from "../ui/JanelaLaudo.js";
 import { criarJanelaBriefing } from "../ui/JanelaBriefing.js";
 import { SelecaoManager } from "../../systems/SelecaoManager.js";
 import { FilaCasos } from "../../systems/FilaCasos.js";
 import { regras, dominiosOficiais } from "../../data/regras.js";
 import { dias } from "../../data/dias.js";
+import { contatos, rodapeAgenda, AGENDA_DESDE_O_DIA } from "../../data/agenda.js";
 
 const LAUDO_X = 170;
 const LAUDO_Y = 10;
@@ -34,6 +36,8 @@ export class MainScene extends Phaser.Scene {
   create() {
     this.janelaRegras = null;
     this.janelaEmail = null;
+    this.janelaAgenda = null;
+    this.dominiosDoDia = this.dia >= AGENDA_DESDE_O_DIA ? [] : dominiosOficiais;
     this.selecaoManager = new SelecaoManager();
     this.filaCasos = new FilaCasos(this.dia, this.dadosDia.casos, this.dadosDia.multiplicador);
     this.expedienteIniciado = false;
@@ -46,12 +50,13 @@ export class MainScene extends Phaser.Scene {
 
     this.criarIconeRegras();
     this.criarIconeEmail();
+    if (this.dia >= AGENDA_DESDE_O_DIA) this.criarIconeAgenda();
 
     this.abrirBriefing();
   }
 
   abrirBriefing() {
-    criarJanelaBriefing(this, LAUDO_X, 20, this.dadosDia.briefing, dominiosOficiais, () => {
+    criarJanelaBriefing(this, LAUDO_X, 20, this.dadosDia.briefing, this.dominiosDoDia, () => {
       this.expedienteIniciado = true;
     });
   }
@@ -195,9 +200,30 @@ export class MainScene extends Phaser.Scene {
       if (this.janelaRegras) {
         this.janelaRegras.setVisible(true);
       } else {
-        this.janelaRegras = criarJanela(this, 200, 60, 200, 205, "REGRAS");
+        const alturaRegras = this.dominiosDoDia.length > 0 ? 205 : 132;
+        this.janelaRegras = criarJanela(this, 200, 60, 200, alturaRegras, "REGRAS");
         const regrasDoDia = regras.filter((regra) => regra.desdeODia <= this.dia);
-        popularJanelaRegras(this, this.janelaRegras, regrasDoDia, dominiosOficiais, this.selecaoManager);
+        popularJanelaRegras(this, this.janelaRegras, regrasDoDia, this.dominiosDoDia, this.selecaoManager);
+      }
+    });
+  }
+
+  criarIconeAgenda() {
+    const spriteAgenda = this.add.image(100, 165, "pasta").setInteractive();
+    spriteAgenda.setScale(0.7);
+    this.configurarCursor(spriteAgenda);
+
+    this.add.text(102, 185, "AGENDA", {
+      fontSize: "11px",
+      fontFamily: "monospace",
+    }).setOrigin(0.5);
+
+    spriteAgenda.on("pointerdown", () => {
+      if (this.janelaAgenda) {
+        this.janelaAgenda.setVisible(true);
+      } else {
+        this.janelaAgenda = criarJanela(this, 380, 20, 232, 270, "AGENDA DE CONTATOS DA VILA");
+        popularJanelaAgenda(this, this.janelaAgenda, contatos, rodapeAgenda);
       }
     });
   }

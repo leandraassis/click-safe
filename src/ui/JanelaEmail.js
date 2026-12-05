@@ -12,6 +12,7 @@ export function popularJanelaEmail(scene, janela, caso, selecaoManager) {
     { texto: `Assunto: ${caso.assunto}`, id: 'assunto', cor: '#ffffff' },
     ...(caso.link ? [{ texto: `Link: ${caso.link}`, id: 'link', cor: '#66ccff' }] : []),
     { texto: caso.corpo, id: 'corpo', cor: '#ffffff' },
+    ...(caso.anexo ? [{ texto: `Anexo: ${caso.anexo}`, id: 'anexo', cor: '#66ccff' }] : []),
   ];
 
   const textosPorId = {};
@@ -40,20 +41,24 @@ export function popularJanelaEmail(scene, janela, caso, selecaoManager) {
     textosPorId[id] = textoObj;
   });
 
-  if (caso.linkReal && textosPorId.link) {
-    const destino = scene.add.text(6, y + 3, "", {
-      fontSize: "9px",
-      fontFamily: "monospace",
-      color: "#ffcc66",
-      wordWrap: { width: 230, useAdvancedWrap: true },
-    }).setVisible(false);
-    janela.add(destino);
+  const inspecao = scene.add.text(6, y + 3, "", {
+    fontSize: "9px",
+    fontFamily: "monospace",
+    color: "#ffcc66",
+    wordWrap: { width: 230, useAdvancedWrap: true },
+  }).setVisible(false);
+  janela.add(inspecao);
 
-    textosPorId.link.on("pointerover", () => {
-      destino.setText(`Destino real: ${caso.linkReal}`).setVisible(true);
+  const inspecionar = (id, rotulo, valorReal) => {
+    if (!valorReal || !textosPorId[id]) return;
+    textosPorId[id].on("pointerover", () => {
+      inspecao.setText(`${rotulo}: ${valorReal}`).setVisible(true);
     });
-    textosPorId.link.on("pointerout", () => destino.setVisible(false));
-  }
+    textosPorId[id].on("pointerout", () => inspecao.setVisible(false));
+  };
+
+  inspecionar("link", "Destino real", caso.linkReal);
+  inspecionar("anexo", "Nome completo", caso.anexoReal);
 
   const aoSelecionarElemento = (id) => {
     if (textosPorId[id]) textosPorId[id].setColor("#ffff00");

@@ -19,12 +19,17 @@ export function criarJanelaBriefing(scene, x, y, briefing, dominios, aoComecar) 
       cor: COR_TEXTO,
       espacoDepois: ESPACO_PARAGRAFO,
     })),
-    { texto: "Domínios oficiais da Vila:", cor: COR_TEXTO, espacoDepois: ESPACO },
-    {
-      texto: dominios.map(({ organizacao, dominio }) => `${organizacao}: ${dominio}`).join("\n"),
-      cor: COR_DOMINIO,
-      espacoDepois: ESPACO_PARAGRAFO,
-    },
+
+    ...(dominios.length > 0
+      ? [
+          { texto: "Domínios oficiais da Vila:", cor: COR_TEXTO, espacoDepois: ESPACO },
+          {
+            texto: dominios.map(({ organizacao, dominio }) => `${organizacao}: ${dominio}`).join("\n"),
+            cor: COR_DOMINIO,
+            espacoDepois: ESPACO_PARAGRAFO,
+          },
+        ]
+      : []),
     { texto: briefing.assinatura, cor: COR_TEXTO, espacoDepois: ESPACO_PARAGRAFO },
   ];
 

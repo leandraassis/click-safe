@@ -22,3 +22,16 @@ export const briefingFase2 = {
   assinatura: "Chefia",
   avisoFimDoDia: "Amanhã chegam os anexos. E vamos começar a conferir os contatos.",
 };
+
+export const briefingFase3 = {
+  remetente: "chefia@vilaconexa.gov.br",
+  assunto: "Agora a Anzol manda arquivos",
+  paragrafos: [
+    "Bom dia. A Anzol começou a mandar anexos. Abrir um arquivo desses pode instalar um programa que rouba senhas ou controla o computador à distância.",
+    'Passe o mouse sobre o anexo para ver o nome completo. "fatura.pdf" pode ser, na verdade, "fatura.pdf.exe": um programa disfarçado de documento.',
+    "E cuidado com quem se diz autoridade. Polícia, prefeitura e empresas sérias não mandam ameaças nem pedem segredo. Na mesa, agora tem a AGENDA com os contatos oficiais da Vila. Confira o remetente lá.",
+    "Nova regra no manual: anexo que é programa ou esconde o tipo do arquivo.",
+  ],
+  assinatura: "Chefia",
+  avisoFimDoDia: "Amanhã a Central passa a receber mensagens de celular.",
+};
