@@ -1,7 +1,7 @@
 import criarJanela, { MARGEM, TOPO_CONTEUDO } from "./Janela.js";
 import { COR, criarTexto } from "../config/tema.js";
 
-const LARGURA = 560;
+const LARGURA = 440;
 const LARGURA_TELA = 640;
 const ALTURA_TELA = 360;
 const PADDING_BOTAO_X = 8;
