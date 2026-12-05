@@ -1,0 +1,41 @@
+import { COR, criarTexto } from "../config/tema.js";
+
+const CORTE = 3;
+const PADDING_X = 8;
+const ALTURA_PADRAO = 18;
+const ALTURA_MAIUSCULAS = 11;
+
+export function criarBotao(scene, x, y, texto, aoClicar, opcoes = {}) {
+  const textoObj = criarTexto(scene, 0, 0, texto, COR.texto);
+  const largura = opcoes.largura ?? textoObj.width + PADDING_X * 2;
+  const altura = opcoes.altura ?? ALTURA_PADRAO;
+
+  const fundo = scene.add.nineslice(x, y, "botao", undefined, largura, altura, CORTE, CORTE, CORTE, CORTE)
+    .setOrigin(0)
+    .setInteractive({ useHandCursor: true });
+
+  const centralizar = () => {
+    textoObj.setPosition(
+      x + Math.floor((largura - textoObj.width) / 2),
+      y + Math.ceil((altura - ALTURA_MAIUSCULAS) / 2)
+    );
+  };
+  centralizar();
+
+  scene.children.bringToTop(textoObj);
+
+  fundo.on("pointerover", () => textoObj.setTint(COR.link));
+  fundo.on("pointerout", () => textoObj.setTint(COR.texto));
+
+  fundo.on(opcoes.evento ?? "pointerdown", () => {
+    textoObj.setTint(COR.texto);
+    aoClicar();
+  });
+
+  const trocarTexto = (novo) => {
+    textoObj.setText(novo);
+    centralizar();
+  };
+
+  return { fundo, texto: textoObj, trocarTexto };
+}

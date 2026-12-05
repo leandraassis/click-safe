@@ -1,5 +1,6 @@
 import { COR, criarTexto } from "../config/tema.js";
 import { formatarValor } from "./formatarValor.js";
+import { criarBotao } from "./Botao.js";
 
 const LARGURA_TELA = 640;
 const Y_BARRA = 340;
@@ -14,21 +15,15 @@ const TOPO_TEXTO = 3;
 
 // Medidas dos cortes (nine-slice) de cada sprite
 const CORTE_BARRA = { esquerda: 2, direita: 2 };
-const CORTE_BOTAO = 3;
 const CORTE_BANDEJA = 2;
 
-export function criarBarraTarefas(scene, dia, ganhosIniciais, horarioInicial) {
+export function criarBarraTarefas(scene, dia, ganhosIniciais, horarioInicial, aoAbrirCentral) {
   scene.add.nineslice(0, Y_BARRA, "barra-tarefas", undefined, LARGURA_TELA, ALTURA_BARRA,
     CORTE_BARRA.esquerda, CORTE_BARRA.direita, 0, 0).setOrigin(0);
 
   const yElemento = Y_BARRA + (ALTURA_BARRA - ALTURA_ELEMENTO) / 2;
 
-  const textoCentral = criarTexto(scene, 0, 0, "Central", COR.texto);
-  const larguraBotao = textoCentral.width + PADDING_TEXTO * 2;
-  scene.add.nineslice(MARGEM, yElemento, "botao", undefined, larguraBotao, ALTURA_ELEMENTO,
-    CORTE_BOTAO, CORTE_BOTAO, CORTE_BOTAO, CORTE_BOTAO).setOrigin(0);
-  textoCentral.setPosition(MARGEM + PADDING_TEXTO, yElemento + TOPO_TEXTO);
-  scene.children.bringToTop(textoCentral);
+  criarBotao(scene, MARGEM, yElemento, "Central", aoAbrirCentral, { altura: ALTURA_ELEMENTO });
 
   const criarBandeja = (x, largura) => {
     scene.add.nineslice(x, yElemento, "bandeja", undefined, largura, ALTURA_ELEMENTO,

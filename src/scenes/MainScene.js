@@ -54,7 +54,10 @@ export class MainScene extends Phaser.Scene {
     this.expedienteIniciado = false;
 
     criarPapelDeParede(this);
-    this.barraTarefas = criarBarraTarefas(this, this.dia, this.fundo, horarioDoExpediente(0, this.dadosDia.casos.length));
+    this.barraTarefas = criarBarraTarefas(
+      this, this.dia, this.fundo, horarioDoExpediente(0, this.dadosDia.casos.length),
+      () => this.abrirCentral()
+    );
 
     this.criarIconeEnviar();
     this.criarIconeLixeira();
@@ -64,6 +67,11 @@ export class MainScene extends Phaser.Scene {
     if (this.dia >= AGENDA_DESDE_O_DIA) this.criarIconeAgenda();
 
     this.abrirBriefing();
+  }
+
+  abrirCentral() {
+    this.scene.pause();
+    this.scene.launch("CentralScene");
   }
 
   abrirBriefing() {
