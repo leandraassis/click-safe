@@ -25,10 +25,10 @@ export function criarBarraTarefas(scene, dia, ganhosIniciais, horarioInicial) {
 
   const textoCentral = criarTexto(scene, 0, 0, "Central", COR.texto);
   const larguraBotao = textoCentral.width + PADDING_TEXTO * 2;
-  const botao = scene.add.nineslice(MARGEM, yElemento, "botao", undefined, larguraBotao, ALTURA_ELEMENTO,
+  scene.add.nineslice(MARGEM, yElemento, "botao", undefined, larguraBotao, ALTURA_ELEMENTO,
     CORTE_BOTAO, CORTE_BOTAO, CORTE_BOTAO, CORTE_BOTAO).setOrigin(0);
   textoCentral.setPosition(MARGEM + PADDING_TEXTO, yElemento + TOPO_TEXTO);
-  textoCentral.setDepth(botao.depth + 1);
+  scene.children.bringToTop(textoCentral);
 
   const criarBandeja = (x, largura) => {
     scene.add.nineslice(x, yElemento, "bandeja", undefined, largura, ALTURA_ELEMENTO,
