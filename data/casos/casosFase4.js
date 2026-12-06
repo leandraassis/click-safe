@@ -6,6 +6,7 @@ export const caso01 = {
   notaMorador: "A minha vó recebeu isso do meu primo Tiago. Tem até a foto dele. Ela já está abrindo o app do banco. Pode mandar?",
   remetente: "(00) 97412-3388",
   perfil: "~Tiago",
+  foto: "tiago",
   contatoSalvo: false,
   corpo: "Oi vó, troquei de número. Tô numa emergência, pode me mandar um Pix? Te devolvo amanhã. Não liga, que eu não posso falar agora.",
   sinaisPresentes: [
@@ -36,6 +37,7 @@ export const caso02 = {
   encaminhadoPor: "Léo",
   notaMorador: "O Gui, do meu time, pediu um código que chegou no meu celular. Ele é meu amigo, então posso passar, né?",
   remetente: "Gui (time)",
+  foto: "gui",
   contatoSalvo: true,
   corpo: "Léo, mandei sem querer um código de 6 números pro seu celular. Me passa ele rapidinho? É urgente, o campeonato já vai começar!",
   sinaisPresentes: [
@@ -120,6 +122,7 @@ export const caso05 = {
   encaminhadoPor: "Marina",
   notaMorador: "A vó recebeu outra mensagem do Tiago. Depois de hoje cedo, ela não quer nem abrir. É golpe de novo?",
   remetente: "Tiago",
+  foto: "tiago",
   contatoSalvo: true,
   corpo: "Oi, vó! No domingo eu almoço aí. Quer que eu leve alguma coisa da feira?",
   sinaisPresentes: [],

@@ -7,7 +7,7 @@ const ESPACO_BLOCO = 8;
 const BORDA_APARELHO = 5;
 const PADDING_TELA = 5;
 const PADDING_BALAO = 4;
-const LADO_FOTO = 16;
+const LADO_FOTO = 24;
 const ESPACO_FOTO = 5;
 
 const PROPORCAO_BALAO = 0.88;
@@ -40,15 +40,19 @@ export function popularJanelaCelular(scene, janela, caso, selecaoManager) {
 
   let xRemetente = xConteudo;
   if (caso.canal === "conversa") {
-    const nome = caso.perfil ?? caso.remetente;
-    const inicial = nome.replace("~", "").charAt(0).toUpperCase();
-    const foto = scene.add.rectangle(xConteudo, y, LADO_FOTO, LADO_FOTO, COR.fundoAzul).setOrigin(0);
-    const letra = criarTexto(scene, 0, 0, inicial, COR.textoClaro);
-    letra.setPosition(
-      xConteudo + Math.floor((LADO_FOTO - letra.width) / 2),
-      y + Math.floor((LADO_FOTO - letra.height) / 2) + 1
-    );
-    janela.add([foto, letra]);
+    if (caso.foto) {
+      janela.add(scene.add.image(xConteudo, y, `foto-${caso.foto}`).setOrigin(0));
+    } else {
+      const nome = caso.perfil ?? caso.remetente;
+      const inicial = nome.replace("~", "").charAt(0).toUpperCase();
+      const foto = scene.add.rectangle(xConteudo, y, LADO_FOTO, LADO_FOTO, COR.fundoAzul).setOrigin(0);
+      const letra = criarTexto(scene, 0, 0, inicial, COR.textoClaro);
+      letra.setPosition(
+        xConteudo + Math.floor((LADO_FOTO - letra.width) / 2),
+        y + Math.floor((LADO_FOTO - letra.height) / 2) + 1
+      );
+      janela.add([foto, letra]);
+    }
     xRemetente += LADO_FOTO + ESPACO_FOTO;
   }
 
