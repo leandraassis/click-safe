@@ -43,6 +43,7 @@ export default function criarJanela(scene, x, y, largura, altura, titulo, fechav
     for (let atual = objeto; atual; atual = atual.parentContainer) {
       if (atual === janela) {
         scene.children.bringToTop(janela);
+        scene.children.queueDepthSort();
         return;
       }
     }
@@ -76,4 +77,5 @@ export function ajustarAltura(janela, altura) {
 export function mostrarJanela(janela) {
   janela.setVisible(true);
   janela.scene.children.bringToTop(janela);
+  janela.scene.children.queueDepthSort();
 }

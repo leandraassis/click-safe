@@ -17,7 +17,7 @@ export function criarBotao(scene, x, y, texto, aoClicar, opcoes = {}) {
   const centralizar = () => {
     textoObj.setPosition(
       x + Math.floor((largura - textoObj.width) / 2),
-      y + Math.ceil((altura - ALTURA_MAIUSCULAS) / 2)
+      y + Math.ceil((altura - ALTURA_MAIUSCULAS) / 2) + (opcoes.ajusteTexto ?? 0)
     );
   };
   centralizar();

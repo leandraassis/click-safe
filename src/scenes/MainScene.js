@@ -9,7 +9,6 @@ import { criarJanelaBriefing } from "../ui/JanelaBriefing.js";
 import { criarPapelDeParede } from "../ui/PapelDeParede.js";
 import { criarBarraTarefas } from "../ui/BarraTarefas.js";
 import { criarIcone } from "../ui/Icone.js";
-import { criarBotao } from "../ui/Botao.js";
 import { SelecaoManager } from "../../systems/SelecaoManager.js";
 import { FilaCasos } from "../../systems/FilaCasos.js";
 import { regras, dominiosOficiais } from "../../data/regras.js";
@@ -156,10 +155,7 @@ export class MainScene extends Phaser.Scene {
   }
 
   encerrarDia() {
-    const largura = 180;
-    const botao = criarBotao(this, (640 - largura) / 2, 312, "Encerrar expediente", () => {
-      botao.fundo.destroy();
-      botao.texto.destroy();
+    this.barraTarefas.mostrarEncerrar(() => {
       this.scene.pause();
 
       this.scene.launch("ResultadoScene", {
@@ -168,7 +164,7 @@ export class MainScene extends Phaser.Scene {
         avisoFimDoDia: this.dadosDia.briefing.avisoFimDoDia,
         fundoAnterior: this.fundo,
       });
-    }, { largura, altura: 20 });
+    });
   }
 
   retirarEmailDaMesa() {
