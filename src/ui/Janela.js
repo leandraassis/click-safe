@@ -5,6 +5,12 @@ const LADO_BOTAO = 11;
 
 const NINE_SLICE = { esquerda: 4, direita: 4, cima: 21, baixo: 4 };
 
+const LARGURA_TELA = 640;
+const ALTURA_AREA = 340;
+const VISIVEL_DOS_LADOS = 40;
+
+const limitar = (valor, minimo, maximo) => Math.min(Math.max(valor, minimo), maximo);
+
 export default function criarJanela(scene, x, y, largura, altura, titulo, fechavel = false) {
   const janela = scene.add.container(x, y);
   const moldura = scene.add.nineslice(
@@ -29,9 +35,14 @@ export default function criarJanela(scene, x, y, largura, altura, titulo, fechav
 
   janela.add([moldura, barraTitulo, textoTitulo, botaoMinimizar]);
 
+  let pega = { x: 0, y: 0 };
+  barraTitulo.on("dragstart", (pointer) => {
+    pega = { x: pointer.x - janela.x, y: pointer.y - janela.y };
+  });
+
   barraTitulo.on("drag", (pointer) => {
-    janela.x += pointer.x - pointer.prevPosition.x;
-    janela.y += pointer.y - pointer.prevPosition.y;
+    janela.x = limitar(pointer.x - pega.x, VISIVEL_DOS_LADOS - largura, LARGURA_TELA - VISIVEL_DOS_LADOS);
+    janela.y = limitar(pointer.y - pega.y, 0, ALTURA_AREA - ALTURA_BARRA);
     janela.emit("drag", pointer);
   });
 
