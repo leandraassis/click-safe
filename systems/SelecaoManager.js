@@ -43,13 +43,16 @@ export class SelecaoManager extends Phaser.Events.EventEmitter {
   tentarChecar() {
     if (!this.regraSelecionada || !this.elementoSelecionado) return;
 
-    const acerto = this.caso.sinaisPresentes.some(
-      (sinal) =>
-        sinal.regraId === this.regraSelecionada &&
-        sinal.elementoId === this.elementoSelecionado
+    const sinal = this.caso.sinaisPresentes.find(
+      (s) =>
+        s.regraId === this.regraSelecionada &&
+        (s.elementoId === this.elementoSelecionado || s.tambemEm?.includes(this.elementoSelecionado))
     );
+    const acerto = Boolean(sinal);
 
-    const chave = this.montarChave(this.regraSelecionada, this.elementoSelecionado);
+    const chave = acerto
+      ? this.montarChave(sinal.regraId, sinal.elementoId)
+      : this.montarChave(this.regraSelecionada, this.elementoSelecionado);
     const repetido = acerto && this.sinaisEncontrados.has(chave);
     if (acerto) this.sinaisEncontrados.add(chave);
     else this.ligacoesErradas.add(chave);

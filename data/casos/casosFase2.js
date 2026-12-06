@@ -54,7 +54,8 @@ export const caso02 = {
     {
       regraId: "pressa-ameaca",
       elementoId: "assunto",
-      explicacao: '"Cancele em até 2 horas": o susto da compra e o prazo curto são para você clicar sem pensar.',
+      tambemEm: ["corpo"],
+      explicacao: '"Cancele em até 2 horas" e "antes que o valor seja cobrado": o susto da compra e o prazo curto são para você clicar sem pensar.',
     },
   ],
   ehPhishing: true,

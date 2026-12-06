@@ -17,7 +17,8 @@ export const caso01 = {
     {
       regraId: "pressa-ameaca",
       elementoId: "assunto",
-      explicacao: '"Evite o corte da energia hoje": a ameaça e o prazo são para você abrir o arquivo sem pensar.',
+      tambemEm: ["corpo"],
+      explicacao: '"Evite o corte da energia hoje" e "pague hoje para evitar o corte": a ameaça e o prazo são para você abrir o arquivo sem pensar.',
     },
   ],
   ehPhishing: true,
@@ -50,7 +51,8 @@ export const caso02 = {
     {
       regraId: "pressa-ameaca",
       elementoId: "assunto",
-      explicacao: '"Em 48 horas ou será conduzida": a ameaça é para você agir com medo.',
+      tambemEm: ["corpo"],
+      explicacao: '"Em 48 horas ou será conduzida" e "Não comente com ninguém": a ameaça e o pedido de segredo são para você agir com medo, sem pedir ajuda a ninguém.',
     },
     {
       regraId: "anexo-perigoso",

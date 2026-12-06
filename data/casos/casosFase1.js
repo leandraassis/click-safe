@@ -21,6 +21,7 @@ export const caso01 = {
     {
       regraId: "pressa-ameaca",
       elementoId: "assunto",
+      tambemEm: ["corpo"],
       explicacao: "Prazo de 24 horas e ameaça de bloqueio: o golpista quer que você aja sem tempo para pensar.",
     },
   ],
@@ -57,7 +58,8 @@ export const caso02 = {
     {
       regraId: "pressa-ameaca",
       elementoId: "assunto",
-      explicacao: '"Expiram HOJE": a pressa é para você agir por impulso.',
+      tambemEm: ["corpo"],
+      explicacao: '"Expiram HOJE" e "antes que elas expirem": a pressa é para você agir por impulso.',
     },
   ],
   ehPhishing: true,
@@ -121,6 +123,7 @@ export const caso04 = {
     {
       regraId: "pressa-ameaca",
       elementoId: "assunto",
+      tambemEm: ["corpo"],
       explicacao: '"Só HOJE, até a meia-noite": desconto relâmpago para você pagar sem pensar.',
     },
   ],
