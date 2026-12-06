@@ -29,6 +29,7 @@ export class InicioScene extends Phaser.Scene {
     this.scene.start("CenaTextoScene", {
       telas: prologo,
       proximaCena: "MainScene",
+      dadosProximaCena: { dia: 1, fundo: 0 },
     });
   }
 }
