@@ -9,11 +9,11 @@ export function popularJanelaAgenda(scene, janela, contatos, rodape) {
   const larguraTexto = larguraDaJanela(janela) - MARGEM * 2;
   let y = TOPO_CONTEUDO;
 
-  contatos.forEach(({ nome, servico, email }) => {
+  contatos.forEach(({ nome, servico, contato }) => {
     const descricao = criarTexto(scene, MARGEM, y, `${nome}: ${servico}`, COR.textoFraco, {
       larguraMaxima: larguraTexto,
     });
-    const endereco = criarTexto(scene, MARGEM, y + descricao.height, email, COR.texto);
+    const endereco = criarTexto(scene, MARGEM, y + descricao.height, contato, COR.texto);
     janela.add([descricao, endereco]);
     y += descricao.height + endereco.height + ESPACO_CONTATO;
   });

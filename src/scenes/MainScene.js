@@ -14,7 +14,7 @@ import { SelecaoManager } from "../../systems/SelecaoManager.js";
 import { FilaCasos } from "../../systems/FilaCasos.js";
 import { regras, dominiosOficiais } from "../../data/regras.js";
 import { dias } from "../../data/dias.js";
-import { contatos, rodapeAgenda, AGENDA_DESDE_O_DIA } from "../../data/agenda.js";
+import { contatosDoDia, tituloDaAgenda, rodapeAgenda, AGENDA_DESDE_O_DIA } from "../../data/agenda.js";
 import { horarioDoExpediente } from "../../systems/Expediente.js";
 
 const LAUDO_X = 24;
@@ -215,8 +215,9 @@ export class MainScene extends Phaser.Scene {
       if (this.janelaAgenda) {
         this.janelaAgenda.setVisible(true);
       } else {
-        this.janelaAgenda = criarJanela(this, ...JANELAS.agenda, 100, "AGENDA DE CONTATOS DA VILA");
-        popularJanelaAgenda(this, this.janelaAgenda, contatos, rodapeAgenda);
+        const celular = Boolean(this.dadosDia.celular);
+        this.janelaAgenda = criarJanela(this, ...JANELAS.agenda, 100, tituloDaAgenda(celular));
+        popularJanelaAgenda(this, this.janelaAgenda, contatosDoDia(this.dia, celular), rodapeAgenda);
       }
     });
   }
