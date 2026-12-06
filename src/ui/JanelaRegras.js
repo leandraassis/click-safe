@@ -1,5 +1,6 @@
 import { COR, criarTexto } from "../config/tema.js";
 import { MARGEM, TOPO_CONTEUDO, larguraDaJanela, ajustarAltura } from "./Janela.js";
+import { tituloExemplosDominio, exemplosDominio } from "../../data/regras.js";
 
 const LARGURA_NUMERO = 15;
 const ESPACO = 2;
@@ -48,6 +49,27 @@ export function popularJanelaRegras(scene, janela, regras, dominios, selecaoMana
       });
       janela.add(dominioText);
       y += dominioText.height + ESPACO;
+    });
+
+    y += ESPACO_BLOCO - ESPACO;
+    const tituloExemplos = criarTexto(scene, MARGEM, y, tituloExemplosDominio, COR.textoFraco);
+    janela.add(tituloExemplos);
+    y += tituloExemplos.height + ESPACO;
+
+    exemplosDominio.forEach(({ antes, dominio, depois }) => {
+      let x = MARGEM;
+      let altura = 0;
+      [[antes, false], [dominio, true], [depois, false]].forEach(([texto, ehDominio]) => {
+        if (!texto) return;
+        const pedaco = criarTexto(scene, x, y, texto, ehDominio ? COR.texto : COR.textoFraco);
+        if (ehDominio) {
+          janela.add(scene.add.rectangle(x - 1, y - 1, pedaco.width + 2, pedaco.height, COR.papelNota).setOrigin(0));
+        }
+        janela.add(pedaco);
+        x += pedaco.width;
+        altura = pedaco.height;
+      });
+      y += altura + ESPACO;
     });
   }
 

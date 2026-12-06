@@ -180,7 +180,7 @@ export const caso07 = {
   corpo: "A Prefeitura de Vila Conexa abre as inscrições do 1º Campeonato Municipal de E-sports. A inscrição é gratuita e vai até sexta-feira.",
   sinaisPresentes: [],
   ehPhishing: false,
-  explicacaoGeral: 'tem prazo, mas não tem ameaça: são dias para decidir, e não "agora ou nunca". É gratuito, não pede dados por e-mail, e o link é do site oficial.',
+  explicacaoGeral: 'tem prazo, mas não tem ameaça: são dias para decidir, e não "agora ou nunca". É gratuito, não pede dados por e-mail, e o link é do site oficial: o "/campeonato" depois do domínio é só uma página dentro dele.',
   consequencia: "Léo perdeu o prazo e ficou fora do campeonato.",
   fontes: [
     'Não se Deixe Enganar: "Quer que faça algo sem tempo para pensar?" / sinais: "ameaça", "pressa"',

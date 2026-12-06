@@ -32,9 +32,15 @@ export const regras = [
 ];
 
 export const dominiosOficiais = [
-  { organizacao: "Banco Essebanco", dominio: "essebanco.com.br" },
-  { organizacao: "Prefeitura de Vila Conexa", dominio: "vilaconexa.gov.br" },
+  { organizacao: "Essebanco", dominio: "essebanco.com.br" },
+  { organizacao: "Prefeitura", dominio: "vilaconexa.gov.br" },
   { organizacao: "PixelPlay", dominio: "pixelplay.com" },
   { organizacao: "TrampoLivre", dominio: "trampolivre.com.br" },
   { organizacao: "Sonora", dominio: "sonora.com.br" },
+];
+
+export const tituloExemplosDominio = "Onde fica o domínio:";
+export const exemplosDominio = [
+  { antes: "contato@", dominio: "essebanco.com.br", depois: "" },
+  { antes: "", dominio: "essebanco.com.br", depois: "/extrato" },
 ];
