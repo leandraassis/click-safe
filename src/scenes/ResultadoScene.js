@@ -4,22 +4,24 @@ import { formatarValor } from "../ui/formatarValor.js";
 import { montarFimDoDia } from "../../systems/Progressao.js";
 import { ULTIMO_DIA } from "../../data/dias.js";
 
-const ESQUERDA = 110;
-const DIREITA = 530;
-const LARGURA_BARRA = 300;
+import criarJanela, { MARGEM, TOPO_CONTEUDO, ajustarAltura } from "../ui/Janela.js";
+import { criarBotao } from "../ui/Botao.js";
+import { COR, criarTexto } from "../config/tema.js";
 
-const COR_TEXTO = "#ffffff";
-const COR_POSITIVO = "#00ff00";
-const COR_APAGADA = "#c8c8d8";
-const COR_NEGATIVO = "#ff6666";
-const COR_CHEFIA = "#ffcc66";
-
-const ESTILO = { fontSize: "11px", fontFamily: "monospace", color: COR_TEXTO };
+const LARGURA = 460;
+const LARGURA_CONTEUDO = LARGURA - MARGEM * 2;
+const ALTURA_AREA = 340;
+const ESPACO_LINHA = 3;
+const ESPACO_COLUNA = 12;
+const ALTURA_BARRA = 8;
+const LARGURA_BOTAO = 140;
+const ALTURA_BOTAO = 20;
+const PADDING_NOTA = 6;
 
 function corDoValor(valor) {
-  if (valor > 0) return COR_POSITIVO;
-  if (valor < 0) return COR_NEGATIVO;
-  return COR_APAGADA;
+  if (valor > 0) return COR.seguro;
+  if (valor < 0) return COR.perigo;
+  return COR.textoFraco;
 }
 
 export class ResultadoScene extends Phaser.Scene {
@@ -36,32 +38,29 @@ export class ResultadoScene extends Phaser.Scene {
 
   create() {
     this.aplicarBlurNaFase();
+    this.saindo = false;
 
-    this.add.rectangle(0, 0, 640, 360, 0x000000, 0.7).setOrigin(0).setInteractive();
+    this.add.rectangle(0, 0, 640, 360, COR.fundoNoite, 0.6).setOrigin(0).setInteractive();
 
-    let y = 22;
-
-    const titulo = this.add.text(320, y, `FIM DO EXPEDIENTE: DIA ${this.infos.faseId}`, {
-      ...ESTILO,
-      fontSize: "16px",
-    }).setOrigin(0.5, 0);
-    y += titulo.height + 8;
-
-    const acertos = this.add.text(
-      320,
-      y,
-      `Acertos: ${this.infos.acertos} de ${this.infos.total} (${this.infos.percentual}%)`,
-      ESTILO
-    ).setOrigin(0.5, 0);
-    y += acertos.height + 10;
-
-    this.resultados.forEach((resultado) => {
-      y = this.escreverLinha(y, this.descreverCaso(resultado), resultado.valor);
+    this.janela = criarJanela(this, (640 - LARGURA) / 2, 0, LARGURA, 100, `FIM DO EXPEDIENTE: DIA ${this.infos.faseId}`, true);
+    this.janela.once("destroy", () => {
+      if (!this.saindo) this.seguir();
     });
 
-    y += 3;
-    this.add.rectangle(ESQUERDA, y, DIREITA - ESQUERDA, 1, 0xc8c8d8).setOrigin(0);
-    y += 6;
+    let y = TOPO_CONTEUDO;
+
+    y = this.escrever(
+      MARGEM,
+      y,
+      `Acertos: ${this.infos.acertos} de ${this.infos.total} (${this.infos.percentual}%)`,
+      COR.texto
+    ) + 6;
+
+    y = this.desenharTabela(y);
+
+    y += 2;
+    this.janela.add(this.add.rectangle(MARGEM, y, LARGURA_CONTEUDO, 1, COR.moldura).setOrigin(0));
+    y += 5;
 
     y = this.escreverLinha(y, "Total do dia", this.infos.valorDia);
 
@@ -70,91 +69,137 @@ export class ResultadoScene extends Phaser.Scene {
         y,
         "Descontos relevados (período de experiência)",
         this.infos.descontosRelevados,
-        COR_APAGADA
+        COR.textoFraco
       );
     }
 
-    y = this.desenharFundo(y + 10);
+    y = this.desenharFundo(y + 8);
 
     if (this.avisoFimDoDia) {
-      const aviso = this.add.text(320, y, `Chefia: "${this.avisoFimDoDia}"`, {
-        ...ESTILO,
-        color: COR_CHEFIA,
-        align: "center",
-        wordWrap: { width: DIREITA - ESQUERDA },
-      }).setOrigin(0.5, 0);
-      y += aviso.height + 12;
+      y = this.desenharAviso(y);
     }
 
-    this.criarBotaoProximoDia(y);
+    y = this.criarBotaoSeguir(y);
+
+    const altura = y + MARGEM;
+    ajustarAltura(this.janela, altura);
+    this.janela.y = Math.max(0, Math.floor((ALTURA_AREA - altura) / 2));
+  }
+
+  escrever(x, y, texto, cor, opcoes) {
+    const textoObj = criarTexto(this, x, y, texto, cor, opcoes);
+    this.janela.add(textoObj);
+    return y + textoObj.height + ESPACO_LINHA;
   }
 
   escreverLinha(y, texto, valor, cor) {
-    const esquerda = this.add.text(ESQUERDA, y, texto, { ...ESTILO, color: cor ?? COR_TEXTO });
-    this.add.text(DIREITA, y, formatarValor(valor), { ...ESTILO, color: cor ?? corDoValor(valor) })
-      .setOrigin(1, 0);
-    return y + esquerda.height + 3;
+    this.escrever(MARGEM, y, texto, cor ?? COR.texto);
+    const valorObj = criarTexto(this, 0, y, formatarValor(valor), cor ?? corDoValor(valor));
+    valorObj.x = MARGEM + LARGURA_CONTEUDO - valorObj.width;
+    this.janela.add(valorObj);
+    return y + valorObj.height + ESPACO_LINHA;
   }
 
-  descreverCaso(resultado) {
-    const veredito = resultado.correta ? "ACERTOU" : "ERROU";
+  celulasDoCaso(resultado) {
     const tipo = resultado.ehPhishing ? "golpe" : "legítimo";
     const destino = resultado.decisao === "lixeira" ? "na lixeira" : "enviado";
-    const sinais = resultado.ehPhishing
-      ? `sinais ${resultado.sinaisEncontrados}/${resultado.totalSinais}`
-      : "";
+    return [
+      { texto: resultado.encaminhadoPor, cor: COR.texto },
+      {
+        texto: resultado.correta ? "Acertou" : "Errou",
+        cor: resultado.correta ? COR.seguro : COR.perigo,
+      },
+      { texto: `${tipo} ${destino}`, cor: COR.texto },
+      {
+        texto: resultado.ehPhishing ? `sinais ${resultado.sinaisEncontrados}/${resultado.totalSinais}` : "",
+        cor: COR.textoFraco,
+      },
+    ];
+  }
 
-    return (
-      resultado.encaminhadoPor.padEnd(13) +
-      veredito.padEnd(9) +
-      `${tipo} ${destino}`.padEnd(20) +
-      sinais
+  desenharTabela(y) {
+    const linhas = this.resultados.map((resultado) =>
+      this.celulasDoCaso(resultado).map(({ texto, cor }) => criarTexto(this, 0, 0, texto, cor))
     );
+
+    const xColunas = [MARGEM];
+    for (let coluna = 1; coluna < linhas[0].length; coluna++) {
+      const maisLarga = Math.max(...linhas.map((celulas) => celulas[coluna - 1].width));
+      xColunas.push(xColunas[coluna - 1] + maisLarga + ESPACO_COLUNA);
+    }
+
+    linhas.forEach((celulas, i) => {
+      celulas.forEach((celula, coluna) => celula.setPosition(xColunas[coluna], y));
+      this.janela.add(celulas);
+
+      const valor = this.resultados[i].valor;
+      const valorObj = criarTexto(this, 0, y, formatarValor(valor), corDoValor(valor));
+      valorObj.x = MARGEM + LARGURA_CONTEUDO - valorObj.width;
+      this.janela.add(valorObj);
+
+      y += valorObj.height + ESPACO_LINHA;
+    });
+
+    return y;
   }
 
   desenharFundo(y) {
-    const fundo = this.fundo;
-
-    const texto = this.add.text(
-      320,
+    y = this.escrever(
+      MARGEM,
       y,
-      `Fundo da cirurgia: ${formatarValor(fundo)} de ${formatarValor(META_FUNDO_CIRURGIA)}`,
-      ESTILO
-    ).setOrigin(0.5, 0);
-    y += texto.height + 4;
+      `Fundo da cirurgia: ${formatarValor(this.fundo)} de ${formatarValor(META_FUNDO_CIRURGIA)}`,
+      COR.texto
+    ) + 1;
 
-    const proporcao = Math.min(fundo / META_FUNDO_CIRURGIA, 1);
-    const x = 320 - LARGURA_BARRA / 2;
+    const proporcao = Phaser.Math.Clamp(this.fundo / META_FUNDO_CIRURGIA, 0, 1);
+    const larguraCheia = Math.floor(LARGURA_CONTEUDO * proporcao);
 
-    this.add.rectangle(x, y, LARGURA_BARRA, 8).setOrigin(0).setStrokeStyle(1, 0xffffff);
-    if (proporcao > 0) {
-      this.add.rectangle(x, y, LARGURA_BARRA * proporcao, 8, 0x00ff00).setOrigin(0);
+    this.janela.add(
+      this.add.rectangle(MARGEM, y, LARGURA_CONTEUDO, ALTURA_BARRA, COR.fundoEscuro).setOrigin(0)
+    );
+    if (larguraCheia > 0) {
+      this.janela.add(
+        this.add.rectangle(MARGEM, y, larguraCheia, ALTURA_BARRA, COR.destaque).setOrigin(0)
+      );
     }
 
-    return y + 8 + 10;
+    return y + ALTURA_BARRA + 10;
   }
 
-  criarBotaoProximoDia(y) {
-    const rotulo = this.infos.faseId < ULTIMO_DIA ? "[ PRÓXIMO DIA ]" : "[ CONTINUAR ]";
-
-    const botao = this.add.text(320, y, rotulo, {
-      fontSize: "12px",
-      fontFamily: "monospace",
-      color: "#ffffff",
-      backgroundColor: "#3a3d67",
-      padding: { x: 8, y: 4 },
-    })
-      .setOrigin(0.5, 0)
-      .setInteractive({ useHandCursor: true });
-
-    botao.on("pointerover", () => botao.setColor("#ffff00"));
-    botao.on("pointerout", () => botao.setColor("#ffffff"));
-
-    botao.on("pointerdown", () => {
-      const fimDoDia = montarFimDoDia(this.infos.faseId, this.fundo);
-      this.scene.start("CenaTextoScene", fimDoDia);
-      this.scene.stop("MainScene");
+  desenharAviso(y) {
+    const texto = criarTexto(this, MARGEM + PADDING_NOTA, y + PADDING_NOTA, `Chefia: "${this.avisoFimDoDia}"`, COR.texto, {
+      larguraMaxima: LARGURA_CONTEUDO - PADDING_NOTA * 2,
     });
+    const alturaNota = texto.height + PADDING_NOTA * 2;
+
+    const papel = this.add.rectangle(MARGEM, y, LARGURA_CONTEUDO, alturaNota, COR.papelNota)
+      .setOrigin(0)
+      .setStrokeStyle(1, COR.bordaNota);
+
+    this.janela.add([papel, texto]);
+    return y + alturaNota + 10;
+  }
+
+  criarBotaoSeguir(y) {
+    const rotulo = this.infos.faseId < ULTIMO_DIA ? "Próximo dia" : "Continuar";
+    const x = Math.floor((LARGURA - LARGURA_BOTAO) / 2);
+
+    const botao = criarBotao(this, x, y, rotulo, () => this.seguir(), {
+      largura: LARGURA_BOTAO,
+      altura: ALTURA_BOTAO,
+    });
+    this.janela.add([botao.fundo, botao.texto]);
+
+    return y + ALTURA_BOTAO;
+  }
+
+  seguir() {
+    if (this.saindo) return;
+    this.saindo = true;
+
+    const fimDoDia = montarFimDoDia(this.infos.faseId, this.fundo);
+    this.scene.start("CenaTextoScene", fimDoDia);
+    this.scene.stop("MainScene");
   }
 
   aplicarBlurNaFase() {
