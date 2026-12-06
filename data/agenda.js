@@ -1,7 +1,6 @@
 export const AGENDA_DESDE_O_DIA = 3;
 
 export const contatos = [
-  { nome: "Chefia da Central", servico: "avisos da Central", email: "chefia@vilaconexa.gov.br" },
   { nome: "Prefeitura", servico: "eventos e inscrições", email: "eventos@vilaconexa.gov.br" },
   { nome: "Posto de Saúde da Vila", servico: "consultas e exames", email: "saude@vilaconexa.gov.br" },
   { nome: "Delegacia da Vila", servico: "boletins de ocorrência", email: "delegacia@vilaconexa.gov.br" },
