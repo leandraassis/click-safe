@@ -24,6 +24,11 @@ export const regras = [
     texto: "O anexo é um programa ou esconde o tipo do arquivo",
     desdeODia: 3,
   },
+  {
+    id: "numero-diferente",
+    texto: "A mensagem vem de um número que não é o de sempre",
+    desdeODia: 4,
+  },
 ];
 
 export const dominiosOficiais = [

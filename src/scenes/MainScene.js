@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import criarJanela from "../ui/Janela.js";
 import { popularJanelaEmail } from "../ui/JanelaEmail.js";
+import { popularJanelaCelular } from "../ui/JanelaCelular.js";
 import { popularJanelaRegras } from "../ui/JanelaRegras.js";
 import { popularJanelaAgenda } from "../ui/JanelaAgenda.js";
 import { criarJanelaLaudo } from "../ui/JanelaLaudo.js";
@@ -31,6 +32,7 @@ const ICONES = {
 const JANELAS = {
   regras: [70, 8, 234],
   email: [308, 8, 328],
+  celular: [342, 8, 240],
   agenda: [70, 4, 380],
 };
 
@@ -90,7 +92,10 @@ export class MainScene extends Phaser.Scene {
   }
 
   criarIconeEmail() {
-    const areaEmail = criarIcone(this, ...ICONES.email, "icone-email", "EMAIL");
+    const celular = Boolean(this.dadosDia.celular);
+    const areaEmail = celular
+      ? criarIcone(this, ...ICONES.email, "icone-celular", "CELULAR")
+      : criarIcone(this, ...ICONES.email, "icone-email", "EMAIL");
 
     areaEmail.on("pointerdown", () => {
       if (!this.expedienteIniciado) return;
@@ -100,8 +105,13 @@ export class MainScene extends Phaser.Scene {
       } else if (this.filaCasos.temProximo()) {
         const caso = this.filaCasos.puxarProximo();
         this.selecaoManager.definirCaso(caso);
-        this.janelaEmail = criarJanela(this, ...JANELAS.email, 100, "EMAIL");
-        popularJanelaEmail(this, this.janelaEmail, caso, this.selecaoManager);
+        if (celular) {
+          this.janelaEmail = criarJanela(this, ...JANELAS.celular, 100, "CELULAR");
+          popularJanelaCelular(this, this.janelaEmail, caso, this.selecaoManager);
+        } else {
+          this.janelaEmail = criarJanela(this, ...JANELAS.email, 100, "EMAIL");
+          popularJanelaEmail(this, this.janelaEmail, caso, this.selecaoManager);
+        }
 
         this.janelaEmail.on("drag", (pointer) => {
           this.janelaEmail.setScale(this.detectarAlvo(pointer) ? 0.6 : 1);

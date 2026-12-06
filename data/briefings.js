@@ -35,3 +35,16 @@ export const briefingFase3 = {
   assinatura: "Chefia",
   avisoFimDoDia: "Amanhã a Central passa a receber mensagens de celular.",
 };
+
+export const briefingFase4 = {
+  remetente: "chefia@vilaconexa.gov.br",
+  assunto: "Hoje chegam mensagens de celular",
+  paragrafos: [
+    "Bom dia. Hoje os moradores vão encaminhar prints do celular: SMS e mensagens do app de conversas. Eles abrem na janela do CELULAR.",
+    "No celular, quem manda é um número. Confira se é o número de sempre. O banco e as empresas mandam SMS dos números da AGENDA, e o celular avisa quando o número não está nos contatos.",
+    "Mensagem de conhecido também engana. A foto pode ser copiada, e a conta da pessoa pode ter sido invadida. Pediram dinheiro ou um código? Desconfie.",
+    "Nova regra no manual: mensagem de um número que não é o de sempre.",
+  ],
+  assinatura: "Chefia",
+  avisoFimDoDia: "Fim da semana. A Central agradece o seu trabalho.",
+};

@@ -5,13 +5,19 @@ import { COR, criarTexto } from "../config/tema.js";
 const LARGURA = 560;
 const ESPACO = 6;
 
+function descreverOrigem(caso) {
+  if (caso.assunto) return `Assunto: ${caso.assunto}`;
+  const tipo = caso.canal === "sms" ? "SMS" : "Mensagem";
+  return `${tipo} de ${caso.remetente}`;
+}
+
 function montarLinhas(caso, resultado, sinais) {
   const veredito = resultado.correta ? "ACERTOU" : "ERROU";
   const oQueEra = resultado.ehPhishing ? "era golpe" : "era legítimo";
   const destino = resultado.decisao === "lixeira" ? "foi para a lixeira" : "foi enviado";
 
   const linhas = [
-    { texto: `Assunto: ${caso.assunto}`, cor: COR.textoFraco },
+    { texto: descreverOrigem(caso), cor: COR.textoFraco },
     {
       texto: `${veredito}: ${oQueEra} e ${destino}.`,
       cor: resultado.correta ? COR.seguro : COR.perigo,
