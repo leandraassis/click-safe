@@ -12,7 +12,8 @@ export default function criarJanela(scene, x, y, largura, altura, titulo, fechav
     NINE_SLICE.esquerda, NINE_SLICE.direita, NINE_SLICE.cima, NINE_SLICE.baixo
   )
     .setOrigin(0)
-    .setName("moldura");
+    .setName("moldura")
+    .setInteractive();
 
   const barraTitulo = scene.add.zone(0, 0, largura, ALTURA_BARRA)
     .setOrigin(0)
@@ -38,6 +39,17 @@ export default function criarJanela(scene, x, y, largura, altura, titulo, fechav
     janela.emit("dragend", pointer);
   });
 
+  const trazerParaFrente = (pointer, objeto) => {
+    for (let atual = objeto; atual; atual = atual.parentContainer) {
+      if (atual === janela) {
+        scene.children.bringToTop(janela);
+        return;
+      }
+    }
+  };
+  scene.input.on("gameobjectdown", trazerParaFrente);
+  janela.once("destroy", () => scene.input.off("gameobjectdown", trazerParaFrente));
+
   botaoMinimizar.on("pointerdown", () => {
     if (fechavel) {
       janela.destroy();
@@ -59,4 +71,9 @@ export function larguraDaJanela(janela) {
 export function ajustarAltura(janela, altura) {
   const moldura = janela.getByName("moldura");
   moldura.setSize(moldura.width, altura);
+}
+
+export function mostrarJanela(janela) {
+  janela.setVisible(true);
+  janela.scene.children.bringToTop(janela);
 }

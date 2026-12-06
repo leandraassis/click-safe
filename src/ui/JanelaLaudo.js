@@ -2,7 +2,7 @@ import criarJanela, { MARGEM, TOPO_CONTEUDO, ajustarAltura } from "./Janela.js";
 import { formatarValor } from "./formatarValor.js";
 import { COR, criarTexto } from "../config/tema.js";
 
-const LARGURA = 560;
+const LARGURA = 520;
 const ESPACO = 6;
 
 function descreverOrigem(caso) {

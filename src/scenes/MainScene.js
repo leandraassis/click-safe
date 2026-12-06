@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import criarJanela from "../ui/Janela.js";
+import criarJanela, { mostrarJanela } from "../ui/Janela.js";
 import { popularJanelaEmail } from "../ui/JanelaEmail.js";
 import { popularJanelaCelular } from "../ui/JanelaCelular.js";
 import { popularJanelaRegras } from "../ui/JanelaRegras.js";
@@ -17,7 +17,7 @@ import { dias } from "../../data/dias.js";
 import { contatosDoDia, tituloDaAgenda, rodapeAgenda, AGENDA_DESDE_O_DIA } from "../../data/agenda.js";
 import { horarioDoExpediente } from "../../systems/Expediente.js";
 
-const LAUDO_X = 24;
+const LAUDO_X = 70;
 const LAUDO_Y = 4;
 const LAUDO_DESLOCAMENTO = 8;
 
@@ -101,7 +101,7 @@ export class MainScene extends Phaser.Scene {
       if (!this.expedienteIniciado) return;
 
       if (this.janelaEmail) {
-        this.janelaEmail.setVisible(true);
+        mostrarJanela(this.janelaEmail);
       } else if (this.filaCasos.temProximo()) {
         const caso = this.filaCasos.puxarProximo();
         this.selecaoManager.definirCaso(caso);
@@ -199,7 +199,7 @@ export class MainScene extends Phaser.Scene {
 
     areaRegras.on("pointerdown", () => {
       if (this.janelaRegras) {
-        this.janelaRegras.setVisible(true);
+        mostrarJanela(this.janelaRegras);
       } else {
         this.janelaRegras = criarJanela(this, ...JANELAS.regras, 100, "REGRAS");
         const regrasDoDia = regras.filter((regra) => regra.desdeODia <= this.dia);
@@ -213,7 +213,7 @@ export class MainScene extends Phaser.Scene {
 
     areaAgenda.on("pointerdown", () => {
       if (this.janelaAgenda) {
-        this.janelaAgenda.setVisible(true);
+        mostrarJanela(this.janelaAgenda);
       } else {
         const celular = Boolean(this.dadosDia.celular);
         this.janelaAgenda = criarJanela(this, ...JANELAS.agenda, 100, tituloDaAgenda(celular));
