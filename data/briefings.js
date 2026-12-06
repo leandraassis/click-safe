@@ -3,7 +3,7 @@ export const briefingFase1 = {
   assunto: "Boas-vindas à Central de Triagem",
   paragrafos: [
     "Boas-vindas ao seu primeiro dia!",
-    "Desde o Dia do Anzol, os moradores encaminham para nós as mensagens que acham suspeitas. Seu trabalho é ler cada uma, provar os sinais com o manual e decidir: golpe vai para a LIXEIRA; mensagem segura é ENVIADA de volta ao morador.",
+    "Desde o Dia do Anzol, os moradores encaminham para nós as mensagens que acham suspeitas. Seu trabalho é ler cada uma, provar os sinais com as REGRAS e decidir: golpe vai para a LIXEIRA; mensagem segura é ENVIADA de volta ao morador.",
     "Para achar o domínio: num e-mail, é o que vem depois do @. Num link, é o que vem antes da primeira barra (/). O que vem depois da barra é só uma página do site. Há exemplos nas REGRAS.",
     "Atenção: bloquear uma mensagem verdadeira também prejudica quem confiou em nós.",
   ],
