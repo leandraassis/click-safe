@@ -17,6 +17,8 @@ const ALTURA_BARRA = 8;
 const LARGURA_BOTAO = 140;
 const ALTURA_BOTAO = 20;
 const PADDING_NOTA = 6;
+const ESPERA_BARRA = 300;
+const DURACAO_BARRA = 900;
 
 function corDoValor(valor) {
   if (valor > 0) return COR.seguro;
@@ -33,6 +35,7 @@ export class ResultadoScene extends Phaser.Scene {
     this.infos = infos;
     this.resultados = resultados;
     this.avisoFimDoDia = avisoFimDoDia;
+    this.fundoAnterior = fundoAnterior;
     this.fundo = fundoAnterior + infos.valorDia;
   }
 
@@ -144,24 +147,33 @@ export class ResultadoScene extends Phaser.Scene {
   }
 
   desenharFundo(y) {
-    y = this.escrever(
-      MARGEM,
-      y,
-      `Fundo da cirurgia: ${formatarValor(this.fundo)} de ${formatarValor(META_FUNDO_CIRURGIA)}`,
-      COR.texto
-    ) + 1;
-
-    const proporcao = Phaser.Math.Clamp(this.fundo / META_FUNDO_CIRURGIA, 0, 1);
-    const larguraCheia = Math.floor(LARGURA_CONTEUDO * proporcao);
+    const textoDoFundo = (valor) => `Fundo da cirurgia: ${formatarValor(valor)} de ${formatarValor(META_FUNDO_CIRURGIA)}`;
+    const textoFundo = criarTexto(this, MARGEM, y, textoDoFundo(this.fundoAnterior), COR.texto);
+    this.janela.add(textoFundo);
+    y += textoFundo.height + ESPACO_LINHA + 1;
 
     this.janela.add(
       this.add.rectangle(MARGEM, y, LARGURA_CONTEUDO, ALTURA_BARRA, COR.fundoEscuro).setOrigin(0)
     );
-    if (larguraCheia > 0) {
-      this.janela.add(
-        this.add.rectangle(MARGEM, y, larguraCheia, ALTURA_BARRA, COR.destaque).setOrigin(0)
-      );
-    }
+    const preenchimento = this.add.rectangle(MARGEM, y, 0, ALTURA_BARRA, COR.destaque).setOrigin(0);
+    this.janela.add(preenchimento);
+
+    const mostrarFundo = (valor) => {
+      const proporcao = Phaser.Math.Clamp(valor / META_FUNDO_CIRURGIA, 0, 1);
+      preenchimento.setSize(Math.floor(LARGURA_CONTEUDO * proporcao), ALTURA_BARRA);
+      textoFundo.setText(textoDoFundo(valor));
+    };
+    mostrarFundo(this.fundoAnterior);
+
+    this.tweens.addCounter({
+      from: this.fundoAnterior,
+      to: this.fundo,
+      delay: ESPERA_BARRA,
+      duration: DURACAO_BARRA,
+      ease: "Quad.easeOut",
+      onUpdate: (tween) => mostrarFundo(Math.round(tween.getValue())),
+      onComplete: () => mostrarFundo(this.fundo),
+    });
 
     return y + ALTURA_BARRA + 10;
   }
