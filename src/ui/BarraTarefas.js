@@ -14,6 +14,8 @@ const LARGURA_ENCERRAR = 152;
 const ALTURA_ENCERRAR = 18;
 const LARGURA_DIA = 104;
 const TOPO_TEXTO = 3;
+const LARGURA_AVISO = 124;
+const DURACAO_AVISO = 2000;
 
 // Medidas dos cortes (nine-slice) de cada sprite
 const CORTE_BARRA = { esquerda: 2, direita: 2 };
@@ -51,6 +53,28 @@ export function criarBarraTarefas(scene, dia, ganhosIniciais, horarioInicial, ao
   const bandejaGanhos = criarBandeja(xDia - MARGEM - LARGURA_GANHOS, LARGURA_GANHOS);
   const textoGanhos = naBarra(criarTexto(scene, bandejaGanhos.esquerda, yTexto, "", COR.destaque));
 
+  const xAviso = (LARGURA_TELA - LARGURA_AVISO) / 2;
+  const fundoAviso = naBarra(scene.add.nineslice(xAviso, yElemento, "bandeja", undefined, LARGURA_AVISO, ALTURA_ELEMENTO,
+    CORTE_BANDEJA, CORTE_BANDEJA, CORTE_BANDEJA, CORTE_BANDEJA).setOrigin(0));
+  const textoAviso = naBarra(criarTexto(scene, 0, yTexto, ""));
+  let timerAviso = null;
+
+  const esconderAviso = () => {
+    timerAviso?.remove();
+    timerAviso = null;
+    fundoAviso.setVisible(false);
+    textoAviso.setVisible(false);
+  };
+
+  const mostrarAviso = (texto, cor) => {
+    textoAviso.setText(texto).setTint(cor);
+    textoAviso.setX(Math.floor(xAviso + (LARGURA_AVISO - textoAviso.width) / 2));
+    fundoAviso.setVisible(true);
+    textoAviso.setVisible(true);
+    timerAviso?.remove();
+    timerAviso = scene.time.delayedCall(DURACAO_AVISO, esconderAviso);
+  };
+
   const atualizarGanhos = (valor) => {
     textoGanhos.setText(`Ganhos: ${formatarValor(valor)}`);
   };
@@ -61,6 +85,7 @@ export function criarBarraTarefas(scene, dia, ganhosIniciais, horarioInicial, ao
   };
 
   const mostrarEncerrar = (aoClicar) => {
+    esconderAviso();
     const yEncerrar = Y_BARRA + (ALTURA_BARRA - ALTURA_ENCERRAR) / 2;
     const botao = criarBotao(scene, (LARGURA_TELA - LARGURA_ENCERRAR) / 2, yEncerrar, "Encerrar expediente", () => {
       botao.fundo.destroy();
@@ -74,7 +99,8 @@ export function criarBarraTarefas(scene, dia, ganhosIniciais, horarioInicial, ao
 
   atualizarGanhos(ganhosIniciais);
   atualizarHorario(horarioInicial);
+  esconderAviso();
   objetos.forEach((objeto) => objeto.setDepth(PROFUNDIDADE_BARRA));
 
-  return { atualizarGanhos, atualizarHorario, mostrarEncerrar };
+  return { atualizarGanhos, atualizarHorario, mostrarEncerrar, mostrarAviso };
 }

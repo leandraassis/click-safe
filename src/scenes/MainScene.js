@@ -15,6 +15,13 @@ import { regras, dominiosOficiais } from "../../data/regras.js";
 import { dias } from "../../data/dias.js";
 import { contatosDoDia, tituloDaAgenda, rodapeAgenda, AGENDA_DESDE_O_DIA } from "../../data/agenda.js";
 import { horarioDoExpediente } from "../../systems/Expediente.js";
+import { COR } from "../config/tema.js";
+
+const AVISOS_CONFERENCIA = {
+  confirmado: ["SINAL CONFIRMADO", COR.seguroClaro],
+  errado: ["NAO E ESTE SINAL", COR.perigo],
+  repetido: ["JA MARCADO", COR.destaque],
+};
 
 const LAUDO_X = 70;
 const LAUDO_Y = 4;
@@ -60,6 +67,11 @@ export class MainScene extends Phaser.Scene {
       this, this.dia, this.fundo, horarioDoExpediente(0, this.dadosDia.casos.length),
       () => this.abrirCentral()
     );
+
+    this.selecaoManager.on("resultado", ({ acerto, repetido }) => {
+      const tipo = !acerto ? "errado" : repetido ? "repetido" : "confirmado";
+      this.barraTarefas.mostrarAviso(...AVISOS_CONFERENCIA[tipo]);
+    });
 
     this.criarIconeEnviar();
     this.criarIconeLixeira();
