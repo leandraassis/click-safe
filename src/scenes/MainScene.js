@@ -9,7 +9,7 @@ import { criarJanelaBriefing } from "../ui/JanelaBriefing.js";
 import { criarPapelDeParede } from "../ui/PapelDeParede.js";
 import { criarBarraTarefas } from "../ui/BarraTarefas.js";
 import { criarIcone } from "../ui/Icone.js";
-import { animarEnvio, mostrarGanho } from "../ui/Efeitos.js";
+import { animarEnvio, mostrarGanho, entrarComFade } from "../ui/Efeitos.js";
 import { SelecaoManager } from "../../systems/SelecaoManager.js";
 import { FilaCasos } from "../../systems/FilaCasos.js";
 import { regras, dominiosOficiais } from "../../data/regras.js";
@@ -86,6 +86,7 @@ export class MainScene extends Phaser.Scene {
     if (this.dia >= AGENDA_DESDE_O_DIA) this.criarIconeAgenda();
 
     this.abrirBriefing();
+    entrarComFade(this);
   }
 
   abrirCentral() {

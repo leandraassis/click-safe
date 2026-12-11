@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { criarBotao } from "../ui/Botao.js";
 import { COR, FONTE, criarTexto } from "../config/tema.js";
+import { entrarComFade, sairComFade } from "../ui/Efeitos.js";
 
 const ESQUERDA = 80;
 const LARGURA_TEXTO = 480;
@@ -33,6 +34,7 @@ export class CenaTextoScene extends Phaser.Scene {
 
     this.criarBotaoContinuar();
     this.mostrarTela();
+    entrarComFade(this);
   }
 
   mostrarTela() {
@@ -78,6 +80,6 @@ export class CenaTextoScene extends Phaser.Scene {
       return;
     }
 
-    this.scene.start(this.proximaCena, this.dadosProximaCena);
+    sairComFade(this, () => this.scene.start(this.proximaCena, this.dadosProximaCena));
   }
 }

@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import criarJanela, { MARGEM, TOPO_CONTEUDO, ajustarAltura } from "../ui/Janela.js";
 import { criarBotao } from "../ui/Botao.js";
 import { COR, criarTexto } from "../config/tema.js";
+import { sairComFade } from "../ui/Efeitos.js";
 import { creditos, rodapeCreditos } from "../../data/creditos.js";
 
 const LARGURA = 220;
@@ -140,7 +141,9 @@ export class CentralScene extends Phaser.Scene {
 
   voltarAoInicio() {
     this.saindo = true;
-    this.scene.stop("MainScene");
-    this.scene.start("InicioScene");
+    sairComFade(this, () => {
+      this.scene.stop("MainScene");
+      this.scene.start("InicioScene");
+    });
   }
 }

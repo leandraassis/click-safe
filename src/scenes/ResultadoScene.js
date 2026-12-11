@@ -7,6 +7,7 @@ import { ULTIMO_DIA } from "../../data/dias.js";
 import criarJanela, { MARGEM, TOPO_CONTEUDO, ajustarAltura } from "../ui/Janela.js";
 import { criarBotao } from "../ui/Botao.js";
 import { COR, criarTexto } from "../config/tema.js";
+import { sairComFade } from "../ui/Efeitos.js";
 
 const LARGURA = 460;
 const LARGURA_CONTEUDO = LARGURA - MARGEM * 2;
@@ -210,8 +211,10 @@ export class ResultadoScene extends Phaser.Scene {
     this.saindo = true;
 
     const fimDoDia = montarFimDoDia(this.infos.faseId, this.fundo);
-    this.scene.start("CenaTextoScene", fimDoDia);
-    this.scene.stop("MainScene");
+    sairComFade(this, () => {
+      this.scene.start("CenaTextoScene", fimDoDia);
+      this.scene.stop("MainScene");
+    });
   }
 
   aplicarBlurNaFase() {

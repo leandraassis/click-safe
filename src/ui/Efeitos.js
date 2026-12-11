@@ -9,6 +9,11 @@ const ALFA_FINAL_ENVIO = 0.2;
 const DURACAO_POP = 150;
 const ESCALA_INICIAL_POP = 0.85;
 
+const DURACAO_FADE = 250;
+const PROFUNDIDADE_FADE = 100;
+const LARGURA_TELA = 640;
+const ALTURA_TELA = 360;
+
 const DURACAO_GANHO = 1000;
 const SUBIDA_GANHO = 20;
 const PROFUNDIDADE_GANHO = 10;
@@ -86,4 +91,31 @@ export function abrirComPop(scene, janela) {
     janela.setData("pop", pop);
   });
   janela.once("destroy", () => pop?.remove());
+}
+
+function criarVeu(scene, alfa) {
+  return scene.add.rectangle(0, 0, LARGURA_TELA, ALTURA_TELA, COR.fundoNoite)
+    .setOrigin(0)
+    .setDepth(PROFUNDIDADE_FADE)
+    .setAlpha(alfa);
+}
+
+export function sairComFade(scene, aoTerminar) {
+  const veu = criarVeu(scene, 0).setInteractive();
+  scene.tweens.add({
+    targets: veu,
+    alpha: 1,
+    duration: DURACAO_FADE,
+    onComplete: aoTerminar,
+  });
+}
+
+export function entrarComFade(scene) {
+  const veu = criarVeu(scene, 1);
+  scene.tweens.add({
+    targets: veu,
+    alpha: 0,
+    duration: DURACAO_FADE,
+    onComplete: () => veu.destroy(),
+  });
 }
