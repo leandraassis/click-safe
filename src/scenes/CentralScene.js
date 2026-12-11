@@ -80,9 +80,7 @@ export class CentralScene extends Phaser.Scene {
     this.adicionarBotao(y, "Continuar", () => this.continuar());
     y += ALTURA_BOTAO + ESPACO;
 
-    this.botaoTelaCheia = this.adicionarBotao(y, this.textoTelaCheia(), () => this.scale.toggleFullscreen(), {
-      evento: "pointerup",
-    });
+    this.botaoTelaCheia = this.adicionarBotao(y, this.textoTelaCheia(), () => this.scale.toggleFullscreen());
     y += ALTURA_BOTAO + ESPACO;
     this.adicionarBotao(y, "Créditos", () => this.mostrarCreditos());
     y += ALTURA_BOTAO + ESPACO;

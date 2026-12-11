@@ -14,20 +14,34 @@ export function criarBotao(scene, x, y, texto, aoClicar, opcoes = {}) {
     .setOrigin(0)
     .setInteractive({ cursor: CURSOR.mao });
 
+  let pressionado = false;
+
   const centralizar = () => {
     textoObj.setPosition(
       x + Math.floor((largura - textoObj.width) / 2),
-      y + Math.ceil((altura - ALTURA_MAIUSCULAS) / 2) + (opcoes.ajusteTexto ?? 0)
+      y + Math.ceil((altura - ALTURA_MAIUSCULAS) / 2) + (opcoes.ajusteTexto ?? 0) + (pressionado ? 1 : 0)
     );
+  };
+
+  const pressionar = (valor) => {
+    pressionado = valor;
+    fundo.setTexture(valor ? "botao-pressionado" : "botao");
+    centralizar();
   };
   centralizar();
 
   scene.children.bringToTop(textoObj);
 
   fundo.on("pointerover", () => textoObj.setTint(COR.link));
-  fundo.on("pointerout", () => textoObj.setTint(COR.texto));
+  fundo.on("pointerout", () => {
+    textoObj.setTint(COR.texto);
+    if (pressionado) pressionar(false);
+  });
 
-  fundo.on(opcoes.evento ?? "pointerdown", () => {
+  fundo.on("pointerdown", () => pressionar(true));
+  fundo.on("pointerup", () => {
+    if (!pressionado) return;
+    pressionar(false);
     textoObj.setTint(COR.texto);
     aoClicar();
   });
