@@ -1,4 +1,5 @@
 import { COR, criarTexto } from "../config/tema.js";
+import { abrirComPop } from "./Efeitos.js";
 
 const ALTURA_BARRA = 18;
 const LADO_BOTAO = 11;
@@ -70,6 +71,7 @@ export default function criarJanela(scene, x, y, largura, altura, titulo, fechav
     janela.setVisible(!janela.visible);
   });
 
+  abrirComPop(scene, janela);
   return janela;
 }
 
@@ -86,6 +88,7 @@ export function ajustarAltura(janela, altura) {
 }
 
 export function mostrarJanela(janela) {
+  if (!janela.visible) abrirComPop(janela.scene, janela);
   janela.setVisible(true);
   janela.scene.children.bringToTop(janela);
   janela.scene.children.queueDepthSort();

@@ -6,6 +6,9 @@ const DURACAO_ENVIO = 250;
 const ESCALA_FINAL_ENVIO = 0.05;
 const ALFA_FINAL_ENVIO = 0.2;
 
+const DURACAO_POP = 150;
+const ESCALA_INICIAL_POP = 0.85;
+
 const DURACAO_GANHO = 1000;
 const SUBIDA_GANHO = 20;
 const PROFUNDIDADE_GANHO = 10;
@@ -48,4 +51,39 @@ export function mostrarGanho(scene, xCentro, y, valor) {
     duration: DURACAO_GANHO,
     onComplete: () => rotulo.destroy(),
   });
+}
+
+export function abrirComPop(scene, janela) {
+  janela.getData("pop")?.complete();
+  const moldura = janela.getByName("moldura");
+  let base = null;
+  let pop = null;
+
+  const posicionar = (escala) => {
+    base ??= { x: janela.x, y: janela.y };
+    janela.setScale(escala).setPosition(
+      base.x + Math.round((moldura.width * (1 - escala)) / 2),
+      base.y + Math.round((moldura.height * (1 - escala)) / 2)
+    );
+  };
+
+  janela.setAlpha(0);
+  scene.events.once("update", () => {
+    if (!janela.scene) return;
+    janela.setAlpha(1);
+    posicionar(ESCALA_INICIAL_POP);
+    pop = scene.tweens.addCounter({
+      from: ESCALA_INICIAL_POP,
+      to: 1,
+      duration: DURACAO_POP,
+      ease: "Back.easeOut",
+      onUpdate: (tween) => posicionar(tween.getValue()),
+      onComplete: () => {
+        janela.setData("pop", null);
+        posicionar(1);
+      },
+    });
+    janela.setData("pop", pop);
+  });
+  janela.once("destroy", () => pop?.remove());
 }
