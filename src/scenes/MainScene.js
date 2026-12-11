@@ -9,6 +9,7 @@ import { criarJanelaBriefing } from "../ui/JanelaBriefing.js";
 import { criarPapelDeParede } from "../ui/PapelDeParede.js";
 import { criarBarraTarefas } from "../ui/BarraTarefas.js";
 import { criarIcone } from "../ui/Icone.js";
+import { animarEnvio } from "../ui/Efeitos.js";
 import { SelecaoManager } from "../../systems/SelecaoManager.js";
 import { FilaCasos } from "../../systems/FilaCasos.js";
 import { regras, dominiosOficiais } from "../../data/regras.js";
@@ -26,6 +27,9 @@ const AVISOS_CONFERENCIA = {
 const LAUDO_X = 70;
 const LAUDO_Y = 4;
 const LAUDO_DESLOCAMENTO = 8;
+
+const METADE_ICONE = 16;
+const ESCALA_SOBRE_ALVO = 0.6;
 
 const ICONES = {
   regras: [36, 14],
@@ -124,12 +128,12 @@ export class MainScene extends Phaser.Scene {
           popularJanelaEmail(this, this.janelaEmail, caso, this.selecaoManager);
         }
 
-        this.janelaEmail.on("drag", (pointer) => {
-          this.janelaEmail.setScale(this.detectarAlvo(pointer) ? 0.6 : 1);
+        this.janelaEmail.on("drag", () => {
+          this.janelaEmail.setScale(this.detectarAlvo(this.janelaEmail) ? ESCALA_SOBRE_ALVO : 1);
         });
 
-        this.janelaEmail.on("dragend", (pointer) => {
-          const alvo = this.detectarAlvo(pointer);
+        this.janelaEmail.on("dragend", () => {
+          const alvo = this.detectarAlvo(this.janelaEmail);
 
           if (!alvo) {
             this.janelaEmail.setScale(1);
@@ -143,15 +147,18 @@ export class MainScene extends Phaser.Scene {
             this.selecaoManager.totalLigacoesErradas()
           );
 
-          this.barraTarefas.atualizarGanhos(this.fundo + this.filaCasos.pegarInfosFase().valorDia);
-          
-          this.barraTarefas.atualizarHorario(
-            horarioDoExpediente(this.filaCasos.resultados.length, this.dadosDia.casos.length)
-          );
-          this.retirarEmailDaMesa();
-          this.abrirLaudo(caso, resultado, sinais);
+          const [xIcone, yIcone] = ICONES[alvo];
+          animarEnvio(this, this.janelaEmail, xIcone, yIcone + METADE_ICONE, () => {
+            this.barraTarefas.atualizarGanhos(this.fundo + this.filaCasos.pegarInfosFase().valorDia);
+            this.barraTarefas.atualizarHorario(
+              horarioDoExpediente(this.filaCasos.resultados.length, this.dadosDia.casos.length)
+            );
+            this.abrirLaudo(caso, resultado, sinais);
+            if (this.janelaEmail) mostrarJanela(this.janelaEmail);
 
-          if (!this.filaCasos.temProximo()) this.encerrarDia();
+            if (!this.filaCasos.temProximo()) this.encerrarDia();
+          });
+          this.retirarEmailDaMesa();
         });
       } else {
         console.log("Não há mais emails na fila");
@@ -160,9 +167,15 @@ export class MainScene extends Phaser.Scene {
 
   }
 
-  detectarAlvo(pointer) {
-    if (this.zonaLixeira.getBounds().contains(pointer.x, pointer.y)) return "lixeira";
-    if (this.zonaEnviar.getBounds().contains(pointer.x, pointer.y)) return "enviar";
+  detectarAlvo(janela) {
+    const moldura = janela.getByName("moldura");
+    const area = new Phaser.Geom.Rectangle(
+      janela.x, janela.y, moldura.width * ESCALA_SOBRE_ALVO, moldura.height * ESCALA_SOBRE_ALVO
+    );
+    const encosta = (zona) => Phaser.Geom.Intersects.RectangleToRectangle(area, zona.getBounds());
+
+    if (encosta(this.zonaLixeira)) return "lixeira";
+    if (encosta(this.zonaEnviar)) return "enviar";
     return null;
   }
 
@@ -180,7 +193,6 @@ export class MainScene extends Phaser.Scene {
   }
 
   retirarEmailDaMesa() {
-    this.janelaEmail.destroy();
     this.janelaEmail = null;
     this.selecaoManager.definirCaso(null);
 
