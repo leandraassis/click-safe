@@ -1,4 +1,4 @@
-import { COR, criarTexto } from "../config/tema.js";
+import { COR, CURSOR, criarTexto } from "../config/tema.js";
 
 const CORTE = 3;
 const PADDING_X = 8;
@@ -12,7 +12,7 @@ export function criarBotao(scene, x, y, texto, aoClicar, opcoes = {}) {
 
   const fundo = scene.add.nineslice(x, y, "botao", undefined, largura, altura, CORTE, CORTE, CORTE, CORTE)
     .setOrigin(0)
-    .setInteractive({ useHandCursor: true });
+    .setInteractive({ cursor: CURSOR.mao });
 
   const centralizar = () => {
     textoObj.setPosition(

@@ -4,6 +4,7 @@ import { ResultadoScene } from "./scenes/ResultadoScene";
 import { InicioScene } from "./scenes/InicioScene";
 import { CenaTextoScene } from "./scenes/CenaTextoScene";
 import { CentralScene } from "./scenes/CentralScene";
+import { CURSOR } from "./config/tema.js";
 
 const config = {
   type: Phaser.AUTO,
@@ -17,6 +18,9 @@ const config = {
   },
   pixelArt: true,
   scene: [InicioScene, CenaTextoScene, MainScene, ResultadoScene, CentralScene],
+  callbacks: {
+    postBoot: (game) => game.input.setDefaultCursor(CURSOR.seta),
+  },
 };
 
 new Phaser.Game(config);

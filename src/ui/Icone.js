@@ -1,4 +1,4 @@
-import { COR, criarTexto } from "../config/tema.js";
+import { COR, CURSOR, criarTexto } from "../config/tema.js";
 
 const LADO_ICONE = 32;
 const ESPACO_ROTULO = 2;
@@ -16,5 +16,5 @@ export function criarIcone(scene, xCentro, yTopo, chave, rotulo) {
   return scene.add.zone(xCentro - LARGURA_AREA / 2, yTopo - FOLGA, LARGURA_AREA,
     LADO_ICONE + ESPACO_ROTULO + ALTURA_ROTULO + FOLGA * 2)
     .setOrigin(0)
-    .setInteractive({ useHandCursor: true });
+    .setInteractive({ cursor: CURSOR.mao });
 }

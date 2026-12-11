@@ -46,6 +46,11 @@ export const FONTE = {
   grande: 28,
 };
 
+export const CURSOR = {
+  seta: "url(assets/cursores/seta.png) 0 0, default",
+  mao: "url(assets/cursores/mao.png) 6 0, pointer",
+};
+
 export function criarTexto(scene, x, y, texto, cor = COR.texto, opcoes = {}) {
   const { larguraMaxima = 0, tamanho = FONTE.normal } = opcoes;
   return scene.add.bitmapText(x, y, FONTE.chave, texto, tamanho)
