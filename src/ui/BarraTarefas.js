@@ -17,6 +17,7 @@ const TOPO_TEXTO = 3;
 const LARGURA_AVISO = 124;
 const DURACAO_AVISO = 2000;
 const DURACAO_CONTAGEM = 600;
+const DURACAO_PULSO = 600;
 
 // Medidas dos cortes (nine-slice) de cada sprite
 const CORTE_BARRA = { esquerda: 2, direita: 2 };
@@ -109,8 +110,24 @@ export function criarBarraTarefas(scene, dia, ganhosIniciais, horarioInicial, ao
 
   const mostrarEncerrar = (aoClicar) => {
     esconderAviso();
+    const xEncerrar = (LARGURA_TELA - LARGURA_ENCERRAR) / 2;
     const yEncerrar = Y_BARRA + (ALTURA_BARRA - ALTURA_ENCERRAR) / 2;
-    const botao = criarBotao(scene, (LARGURA_TELA - LARGURA_ENCERRAR) / 2, yEncerrar, "Encerrar expediente", () => {
+    const contorno = scene.add.rectangle(xEncerrar - 1, yEncerrar - 1, LARGURA_ENCERRAR + 2, ALTURA_ENCERRAR + 2, COR.destaque)
+      .setOrigin(0)
+      .setDepth(PROFUNDIDADE_BARRA)
+      .setName("contorno-encerrar");
+    const pulso = scene.tweens.add({
+      targets: contorno,
+      alpha: 0,
+      duration: DURACAO_PULSO,
+      ease: "Sine.easeInOut",
+      yoyo: true,
+      repeat: -1,
+    });
+
+    const botao = criarBotao(scene, xEncerrar, yEncerrar, "Encerrar expediente", () => {
+      pulso.remove();
+      contorno.destroy();
       botao.fundo.destroy();
       botao.texto.destroy();
       aoClicar();
