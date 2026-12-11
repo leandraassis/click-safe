@@ -9,7 +9,7 @@ import { criarJanelaBriefing } from "../ui/JanelaBriefing.js";
 import { criarPapelDeParede } from "../ui/PapelDeParede.js";
 import { criarBarraTarefas } from "../ui/BarraTarefas.js";
 import { criarIcone } from "../ui/Icone.js";
-import { animarEnvio } from "../ui/Efeitos.js";
+import { animarEnvio, mostrarGanho } from "../ui/Efeitos.js";
 import { SelecaoManager } from "../../systems/SelecaoManager.js";
 import { FilaCasos } from "../../systems/FilaCasos.js";
 import { regras, dominiosOficiais } from "../../data/regras.js";
@@ -30,6 +30,7 @@ const LAUDO_DESLOCAMENTO = 8;
 
 const METADE_ICONE = 16;
 const ESCALA_SOBRE_ALVO = 0.6;
+const ALTURA_GANHO = 14;
 
 const ICONES = {
   regras: [36, 14],
@@ -149,7 +150,8 @@ export class MainScene extends Phaser.Scene {
 
           const [xIcone, yIcone] = ICONES[alvo];
           animarEnvio(this, this.janelaEmail, xIcone, yIcone + METADE_ICONE, () => {
-            this.barraTarefas.atualizarGanhos(this.fundo + this.filaCasos.pegarInfosFase().valorDia);
+            mostrarGanho(this, xIcone, yIcone - ALTURA_GANHO, resultado.valor);
+            this.barraTarefas.contarGanhos(this.fundo + this.filaCasos.pegarInfosFase().valorDia);
             this.barraTarefas.atualizarHorario(
               horarioDoExpediente(this.filaCasos.resultados.length, this.dadosDia.casos.length)
             );

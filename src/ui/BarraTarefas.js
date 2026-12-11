@@ -16,6 +16,7 @@ const LARGURA_DIA = 104;
 const TOPO_TEXTO = 3;
 const LARGURA_AVISO = 124;
 const DURACAO_AVISO = 2000;
+const DURACAO_CONTAGEM = 600;
 
 // Medidas dos cortes (nine-slice) de cada sprite
 const CORTE_BARRA = { esquerda: 2, direita: 2 };
@@ -75,8 +76,30 @@ export function criarBarraTarefas(scene, dia, ganhosIniciais, horarioInicial, ao
     timerAviso = scene.time.delayedCall(DURACAO_AVISO, esconderAviso);
   };
 
-  const atualizarGanhos = (valor) => {
+  let ganhosAtuais = 0;
+  let contagem = null;
+
+  const escreverGanhos = (valor) => {
     textoGanhos.setText(`Ganhos: ${formatarValor(valor)}`);
+  };
+
+  const atualizarGanhos = (valor) => {
+    contagem?.remove();
+    ganhosAtuais = valor;
+    escreverGanhos(valor);
+  };
+
+  const contarGanhos = (valor) => {
+    contagem?.remove();
+    const inicio = ganhosAtuais;
+    ganhosAtuais = valor;
+    contagem = scene.tweens.addCounter({
+      from: inicio,
+      to: valor,
+      duration: DURACAO_CONTAGEM,
+      onUpdate: (tween) => escreverGanhos(Math.round(tween.getValue())),
+      onComplete: () => escreverGanhos(valor),
+    });
   };
 
   const atualizarHorario = (horario) => {
@@ -102,5 +125,5 @@ export function criarBarraTarefas(scene, dia, ganhosIniciais, horarioInicial, ao
   esconderAviso();
   objetos.forEach((objeto) => objeto.setDepth(PROFUNDIDADE_BARRA));
 
-  return { atualizarGanhos, atualizarHorario, mostrarEncerrar, mostrarAviso };
+  return { atualizarGanhos, contarGanhos, atualizarHorario, mostrarEncerrar, mostrarAviso };
 }
