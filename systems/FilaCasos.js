@@ -1,6 +1,6 @@
 const VALORES = {
-  decisaoCorreta: 10,
-  sinalProvado: 5,
+  decisaoCorreta: 12,
+  sinalProvado: 6,
   golpeAprovado: -20,
   legitimoBloqueado: -10,
   ligacaoErrada: -1,
