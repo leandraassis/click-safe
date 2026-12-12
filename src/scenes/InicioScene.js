@@ -1,5 +1,4 @@
 import Phaser from "phaser";
-import { prologo } from "../../data/historia.js";
 import { FONTE } from "../config/tema.js";
 
 export class InicioScene extends Phaser.Scene {
@@ -27,10 +26,6 @@ export class InicioScene extends Phaser.Scene {
   }
 
   create() {
-    this.scene.start("CenaTextoScene", {
-      telas: prologo,
-      proximaCena: "MainScene",
-      dadosProximaCena: { dia: 1, fundo: 0 },
-    });
+    this.scene.start("TituloScene");
   }
 }

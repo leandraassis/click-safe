@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { MainScene } from "./scenes/MainScene";
 import { ResultadoScene } from "./scenes/ResultadoScene";
 import { InicioScene } from "./scenes/InicioScene";
+import { TituloScene } from "./scenes/TituloScene";
 import { CenaTextoScene } from "./scenes/CenaTextoScene";
 import { CentralScene } from "./scenes/CentralScene";
 import { CURSOR } from "./config/tema.js";
@@ -17,7 +18,7 @@ const config = {
     min: { width: 640, height: 360 },
   },
   pixelArt: true,
-  scene: [InicioScene, CenaTextoScene, MainScene, ResultadoScene, CentralScene],
+  scene: [InicioScene, TituloScene, CenaTextoScene, MainScene, ResultadoScene, CentralScene],
   callbacks: {
     postBoot: (game) => game.input.setDefaultCursor(CURSOR.seta),
   },
